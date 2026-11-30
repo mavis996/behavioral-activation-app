@@ -219,6 +219,16 @@ p { margin: 0; }
 /* Nav */
 .nav { display: grid; grid-template-columns: repeat(3, 1fr); padding: 8px 12px 10px; background: var(--surface); border-top: 1px solid var(--line); }
 .nav[hidden] { display: none; }
+/* Basic care tiles */
+.care { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.care-tile { display: flex; align-items: center; gap: 10px; padding: 12px 14px; min-height: 66px; border-radius: var(--r-md); background: var(--surface); border: 1px solid var(--line); text-align: left; font-size: 15px; font-weight: 500; line-height: 1.25; }
+.care-tile > span { min-width: 0; }
+.care-tile svg { flex: none; width: 26px; height: 26px; color: var(--clay); }
+.care-tile.did { background: var(--leaf-soft); border-color: transparent; }
+.care-tile.did svg { color: var(--leaf); }
+.care-tile small { display: block; font-weight: 400; color: var(--muted); font-size: 12px; }
+.photo-note { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; color: var(--muted); }
+.photo-note svg { flex: none; width: 16px; height: 16px; margin-top: 2px; color: var(--leaf); }
 .nav button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; font-size: 13px; color: var(--muted); border-radius: 14px; }
 .nav button svg { width: 24px; height: 24px; }
 .nav button[aria-current="page"] { color: var(--leaf); font-weight: 500; }
@@ -244,6 +254,7 @@ p { margin: 0; }
     <button data-go="gallery"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>Gallery</button>
     <button data-go="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 7h8M17 7h2M5 17h2M11 17h8"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Settings</button>
   </nav>
+  <input type="file" id="photoIn" accept="image/*" hidden>
 </div>
 
 <script>
@@ -349,7 +360,21 @@ const PICTURES = {
     "hhhhhhhhhhhh","hhohhhhhhohh","hhoohhhhoohh","hhoooooooohh","hhokooookohh","hhoooppooohh",
     "hhhoooooohhh","hhoooooooohh","hoooowwooooh","hoooowwooooh","hooooooooooh","gggggggggggg"] },
 };
-const cellColor = (key, i) => COLORS[PICTURES[key].rows[Math.floor(i / 12)][i % 12]];
+const artN = a => a.custom ? a.custom.n : 12;
+const artName = a => a.custom ? a.custom.name : PICTURES[a.key].name;
+const cellColor = (a, i) => a.custom ? a.custom.colors[i] : COLORS[PICTURES[a.key].rows[Math.floor(i / 12)][i % 12]];
+
+/* ---------- Basic care ---------- */
+const careIcon = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const BASICS = [
+  { k: "water", tile: "Some water", did: "Had some water", icon: careIcon('<path d="M6 4h12l-1.5 15a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1z"/><path d="M6.6 10h10.8"/>') },
+  { k: "food", tile: "A little food", did: "Ate a little something", icon: careIcon('<path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M9 7c0-2 1.5-2 1.5-4M14 7c0-2 1.5-2 1.5-4"/>') },
+  { k: "break", tile: "Bathroom break", did: "Took a short break", private: true, icon: careIcon('<rect x="6" y="3" width="12" height="18" rx="1.5"/><circle cx="14.5" cy="12" r=".8" fill="currentColor"/>') },
+  { k: "face", tile: "Wash your face", did: "Washed your face", icon: careIcon('<path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/>') },
+  { k: "teeth", tile: "Brush your teeth", did: "Brushed your teeth", icon: careIcon('<path d="M4 20 15 9"/><rect x="13" y="3" width="8" height="5" rx="1.5" transform="rotate(45 17 5.5)"/>') },
+  { k: "clothes", tile: "Change clothes", did: "Changed your clothes", icon: careIcon('<path d="M8 4 4 7l2 3 2-1v11h8V9l2 1 2-3-4-3c0 2-1.8 3-4 3S8 6 8 4z"/>') },
+  { k: "air", tile: "Fresh air", did: "Got some fresh air", icon: careIcon('<path d="M3 9h11a3 3 0 1 0-3-3M3 15h14a3 3 0 1 1-3 3M3 12h7"/>') },
+];
 
 /* ---------- State (in memory) ---------- */
 const S = {
@@ -358,8 +383,8 @@ const S = {
   doneLog: [], moods: [], pixels: 0,
   art: { key: "garden", placed: new Set() },
   collection: [{ key: "hills", placed: new Set([...Array(144).keys()]) }],
-  settings: { notif: true, times: ["Midday"], tone: "Gentle", tracking: false, contactName: "Sam", contactPhone: "(555) 012-3456" },
-  draft: null, openStep: null, editStep: null, last: null, afterStage: "mood", mood: null, sheet: null, voiceText: "", thinking: false,
+  settings: { basics: ["water", "food", "break", "face"], notif: true, times: ["Midday"], tone: "Gentle", tracking: false, contactName: "Sam", contactPhone: "(555) 012-3456" },
+  careDone: {}, photoN: 12, draft: null, openStep: null, editStep: null, last: null, afterStage: "mood", mood: null, sheet: null, voiceText: "", thinking: false,
   supportReason: null, justPlaced: new Set(), from: "home",
 };
 // Seed the current artwork from the ground up so it already looks alive.
@@ -424,8 +449,20 @@ V.home = () => {
       <ul class="done-list">${S.doneLog.map(d => `<li>${I.leaf}<span>${esc(d.text)}</span></li>`).join("")}</ul>
     </section>` : "";
   return topbar(`<button class="icon-btn" data-act="how" aria-label="How this app works">?</button>`) +
-    `<div class="screen">${body}${done}</div>`;
+    `<div class="screen">${body}${careSection()}${done}</div>`;
 };
+
+function careSection() {
+  const items = BASICS.filter(b => S.settings.basics.includes(b.k));
+  if (!items.length) return "";
+  return `<section class="stack" style="gap:12px">
+    <div><p class="label">Taking care of you</p><p class="small muted">Tap one if you did it. Any of these counts.</p></div>
+    <div class="care">${items.map(b => {
+      const did = S.careDone[b.k];
+      return `<button class="care-tile ${did ? "did" : ""}" data-act="care" data-k="${b.k}">${b.icon}<span>${b.tile}${did ? "<small>Done today</small>" : ""}</span></button>`;
+    }).join("")}</div>
+  </section>`;
+}
 
 function taskCard(t) {
   const next = t.steps.find(s => !s.done);
@@ -548,11 +585,11 @@ V.after = () => {
 };
 
 V.gallery = () => {
-  const a = S.art, pic = PICTURES[a.key];
-  const complete = a.placed.size >= 144;
-  const cells = [...Array(144).keys()].map(i => {
+  const a = S.art, n = artN(a), total = n * n;
+  const complete = a.placed.size >= total;
+  const cells = [...Array(total).keys()].map(i => {
     const on = a.placed.has(i);
-    return `<button class="px ${on ? "on" : ""} ${S.justPlaced.has(i) ? "pop" : ""}" data-act="px" data-i="${i}" ${on ? `style="background:${cellColor(a.key, i)}" aria-label="Placed"` : `aria-label="Empty spot"`}></button>`;
+    return `<button class="px ${on ? "on" : ""} ${S.justPlaced.has(i) ? "pop" : ""}" data-act="px" data-i="${i}" ${on ? `style="background:${cellColor(a, i)}" aria-label="Placed"` : `aria-label="Empty spot"`}></button>`;
   }).join("");
   S.justPlaced = new Set();
   const status = complete
@@ -563,12 +600,12 @@ V.gallery = () => {
       : `<p class="muted small">Every small thing you do adds a little color here. It only ever grows.</p>`;
   const all = [S.art, ...S.collection];
   return topbar() + `<div class="screen">
-    <div><span class="label">Growing now</span><h1>${pic.name}</h1></div>
-    <div class="canvas-wrap"><div class="pixels">${cells}</div></div>
+    <div><span class="label">Growing now</span><h1>${esc(artName(a))}</h1></div>
+    <div class="canvas-wrap"><div class="pixels" style="grid-template-columns:repeat(${n}, 1fr); gap:${n > 12 ? 2 : 3}px">${cells}</div></div>
     ${status}
     <section class="stack" style="gap:12px">
       <p class="label">Your collection</p>
-      <div class="collection">${all.map((x, idx) => `<button class="thumb ${idx === 0 ? "current" : ""}" data-act="pick" data-idx="${idx}"><canvas width="12" height="12" data-thumb="${idx}"></canvas>${PICTURES[x.key].name}<span>${idx === 0 ? "growing" : x.placed.size >= 144 ? "finished" : "resting"}</span></button>`).join("")}</div>
+      <div class="collection">${all.map((x, idx) => `<button class="thumb ${idx === 0 ? "current" : ""}" data-act="pick" data-idx="${idx}"><canvas width="${artN(x)}" height="${artN(x)}" data-thumb="${idx}"></canvas>${esc(artName(x))}<span>${idx === 0 ? "growing" : x.placed.size >= artN(x) ** 2 ? "finished" : "resting"}</span></button>`).join("")}</div>
       <button class="btn btn-soft" data-act="newArt">${I.plus.replace("<svg", '<svg width="20" height="20"')}Start a new one</button>
     </section>
   </div>`;
@@ -577,7 +614,7 @@ V.gallery = () => {
 V.settings = () => {
   const st = S.settings;
   const helps = (() => {
-    const good = S.moods.filter(m => m.v >= 3);
+    const good = S.moods.filter(m => m.v >= 3 && m.text);
     if (good.length) return `<p class="big">You felt a bit lighter after “${esc(lower1(good[good.length - 1].text))}”.</p><p class="small muted">From this session.</p>`;
     return `<p class="big">You often felt a bit better after going outside.</p><p class="small muted">Example. This fills in as you use the app.</p>`;
   })();
@@ -593,6 +630,12 @@ V.settings = () => {
       <p class="label">Tone</p>
       <div class="seg">${["Gentle","Just the facts","A bit cheerful"].map(t => `<button aria-pressed="${st.tone === t}" data-act="tone" data-t="${t}">${t}</button>`).join("")}</div>
       <button class="btn btn-soft" data-go="notifs">See sample notifications</button>
+    </section>
+
+    <section class="card set-group">
+      <h2>Taking care of you</h2>
+      <p class="small muted">Pick what shows on Home. Reminders never mention the bathroom.</p>
+      <div class="suggest">${BASICS.map(b => `<button class="chip" aria-pressed="${st.basics.includes(b.k)}" data-act="basic" data-k="${b.k}">${b.tile}</button>`).join("")}</div>
     </section>
 
     <section class="card set-group">
@@ -662,8 +705,16 @@ function sheetHTML() {
     <h2>How this app works</h2>
     <ul class="how"><li><span>1</span>Pick one small thing you'd like to do.</li><li><span>2</span>We break it into tiny steps. Make them smaller anytime.</li><li><span>3</span>Do one step if you want. That counts.</li></ul>
     <button class="btn btn-primary" data-act="closeSheet">Okay</button></div></div>`;
-  if (S.sheet === "newArt") return `<div class="sheet-bg" data-act="closeSheet"><div class="sheet" role="dialog" aria-label="Start a new artwork">
+  if (S.sheet === "newArt") return `<div class="sheet-bg" data-act="closeSheet"><div class="sheet" role="dialog" aria-label="Start a new artwork" style="max-height:92%; overflow-y:auto">
     <h2>Start a new one</h2><p class="small muted">Your current picture stays in your collection, just as it is.</p>
+    <p class="label">Use your own photo</p>
+    <div class="seg" style="grid-template-columns:repeat(2, 1fr)">
+      <button aria-pressed="${S.photoN === 12}" data-act="photoSize" data-n="12">Quicker<br><span class="small muted">12 × 12</span></button>
+      <button aria-pressed="${S.photoN === 16}" data-act="photoSize" data-n="16">More detail<br><span class="small muted">16 × 16</span></button>
+    </div>
+    <button class="btn btn-earth" data-act="pickPhoto">Choose a photo</button>
+    <p class="photo-note">${I.leaf}<span>Your photo stays on this phone. It is never uploaded.</span></p>
+    <p class="label">Or pick one of ours</p>
     <div class="stack">${Object.entries(PICTURES).map(([k, p]) => `<button class="btn btn-soft" data-act="startArt" data-k="${k}">${p.name}</button>`).join("")}</div>
     <button class="link" data-act="closeSheet">Not now</button></div></div>`;
   return "";
@@ -683,8 +734,9 @@ function drawThumbs() {
   const all = [S.art, ...S.collection];
   document.querySelectorAll("canvas[data-thumb]").forEach(c => {
     const a = all[+c.dataset.thumb], ctx = c.getContext("2d");
-    ctx.clearRect(0, 0, 12, 12);
-    a.placed.forEach(i => { ctx.fillStyle = cellColor(a.key, i); ctx.fillRect(i % 12, Math.floor(i / 12), 1, 1); });
+    const n = artN(a);
+    ctx.clearRect(0, 0, n, n);
+    a.placed.forEach(i => { ctx.fillStyle = cellColor(a, i); ctx.fillRect(i % n, Math.floor(i / n), 1, 1); });
   });
 }
 
@@ -770,7 +822,7 @@ const ACT = {
   },
   mood(e, el) {
     const v = +el.dataset.v; S.mood = v;
-    S.moods.push({ v, text: (S.last && S.last.text || "").replace(/^Done: /, "").replace(/^“|”, all of it\.$/g, "") });
+    S.moods.push({ v, text: S.last && S.last.private ? "" : (S.last && S.last.text || "").replace(/^Done: /, "").replace(/^“|”, all of it\.$/g, "") });
     S.afterStage = "art"; render();
   },
   moodSkip() { S.mood = null; S.afterStage = "art"; render(); },
@@ -781,11 +833,12 @@ const ACT = {
     placePixel(i);
   },
   autoPlace() {
-    let n = S.pixels;
-    while (n-- > 0) {
-      const empty = [...Array(144).keys()].filter(i => !S.art.placed.has(i));
+    const n = artN(S.art), total = n * n;
+    let k = S.pixels;
+    while (k-- > 0) {
+      const empty = [...Array(total).keys()].filter(i => !S.art.placed.has(i));
       if (!empty.length) break;
-      const near = empty.filter(i => [i - 12, i + 12, i % 12 ? i - 1 : -1, i % 12 < 11 ? i + 1 : -1].some(j => S.art.placed.has(j)));
+      const near = empty.filter(i => [i - n, i + n, i % n ? i - 1 : -1, i % n < n - 1 ? i + 1 : -1].some(j => S.art.placed.has(j)));
       const pool = near.length ? near : empty;
       placePixel(pool[Math.floor(Math.random() * pool.length)], true);
     }
@@ -797,6 +850,16 @@ const ACT = {
     S.collection.unshift(S.art); S.art = chosen; render();
   },
   newArt() { S.sheet = "newArt"; render(); },
+  care(e, el) {
+    const b = BASICS.find(x => x.k === el.dataset.k);
+    S.careDone[b.k] = (S.careDone[b.k] || 0) + 1;
+    recordDone(b.did, b.tile);
+    S.last = { text: b.did + ".", private: !!b.private };
+    S.afterStage = "mood"; S.mood = null; go("after");
+  },
+  basic(e, el) { const k = el.dataset.k, a = S.settings.basics; a.includes(k) ? a.splice(a.indexOf(k), 1) : a.push(k); render(); },
+  photoSize(e, el) { S.photoN = +el.dataset.n; document.querySelectorAll('[data-act="photoSize"]').forEach(b => b.setAttribute("aria-pressed", b === el)); },
+  pickPhoto() { document.getElementById("photoIn").click(); },
   startArt(e, el) { S.collection.unshift(S.art); S.art = { key: el.dataset.k, placed: new Set() }; S.sheet = null; toast("A fresh canvas. No rush."); render(); },
   toggle(e, el) { const k = el.dataset.k; S.settings[k] = !S.settings[k]; render(); },
   time(e, el) { const t = el.dataset.t, a = S.settings.times; a.includes(t) ? a.splice(a.indexOf(t), 1) : a.push(t); render(); },
@@ -805,9 +868,41 @@ const ACT = {
   clear() { S.tasks = []; go("home"); },
 };
 
+function loadPhoto(file, n) {
+  const fail = () => toast("That file didn't open as a photo. Try a JPG or PNG.");
+  if (!file || !/^image\//.test(file.type)) { fail(); return; }
+  const fr = new FileReader();
+  fr.onerror = fail;
+  fr.onload = () => {
+    const img = new Image();
+    img.onerror = fail;
+    img.onload = () => {
+      // Center-crop to a square, shrink in two steps so each pixel is a soft average of its area.
+      const side = Math.min(img.naturalWidth, img.naturalHeight);
+      const mid = document.createElement("canvas"); mid.width = mid.height = n * 8;
+      const m = mid.getContext("2d");
+      m.fillStyle = "#ffffff"; m.fillRect(0, 0, mid.width, mid.height);
+      m.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, mid.width, mid.height);
+      const out = document.createElement("canvas"); out.width = out.height = n;
+      const o = out.getContext("2d"); o.imageSmoothingQuality = "high";
+      o.drawImage(mid, 0, 0, n, n);
+      const d = o.getImageData(0, 0, n, n).data, colors = [];
+      const q = v => Math.min(255, Math.round(v / 12) * 12); // light posterize for a pixel-art feel
+      for (let i = 0; i < d.length; i += 4) colors.push(`rgb(${q(d[i])},${q(d[i + 1])},${q(d[i + 2])})`);
+      S.collection.unshift(S.art);
+      S.art = { key: "custom", custom: { name: "Your photo", n, colors }, placed: new Set() };
+      S.sheet = null;
+      toast("Your photo is ready. It fills in as you go.");
+      render();
+    };
+    img.src = fr.result;
+  };
+  fr.readAsDataURL(file);
+}
+
 function placePixel(i, quiet) {
   S.art.placed.add(i); S.pixels--; S.justPlaced.add(i);
-  if (S.art.placed.size >= 144) toast("Your picture is finished.");
+  if (S.art.placed.size >= artN(S.art) ** 2) toast("Your picture is finished.");
   if (!quiet) render();
 }
 function commitEdit() {
@@ -828,6 +923,7 @@ document.addEventListener("keydown", e => {
   if (e.target.matches("[data-edit]") && e.key === "Enter") { e.preventDefault(); commitEdit(); }
   if (e.key === "Escape" && S.sheet) { S.sheet = null; render(); }
 });
+document.getElementById("photoIn").addEventListener("change", e => { loadPhoto(e.target.files[0], S.photoN); e.target.value = ""; });
 document.addEventListener("input", e => { const k = e.target.dataset.set; if (k) S.settings[k] = e.target.value; });
 
 render();

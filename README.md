@@ -15,8 +15,9 @@ Open `index.html` in a browser. No build step and no backend. For the best view,
 - Add a task by typing or with a simulated voice screen
 - Split screen: break a task into steps, tap "Smaller!" to break them down further, "Bigger" to go back
 - A calm moment after each step, with an optional mood check
-- A pixel-art gallery that only grows
+- "Taking care of you" cards on Home for basics like water, food and a bathroom break: one tap counts, and you choose which cards show in Settings
+- A pixel-art gallery that only grows, including turning your own photo into a pixel picture (12×12 or 16×16) that fills in as you go. The photo is processed in the browser and never uploaded
 - Settings for notifications, private learning, and a trusted contact
 - A "Need help now?" support screen
 
-Task splitting uses mock data, not a live AI model. All state is kept in memory and resets on reload.
+Task splitting uses mock data, not a live AI model. All state, including an uploaded photo, is kept in memory and resets on reload.
