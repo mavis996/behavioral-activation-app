@@ -12,7 +12,7 @@ Out of the box the app uses built-in example steps. To get real AI steps, set up
 
 ## What's in it
 
-- Opening moment with rotating kind messages
+- Opening screen that gives 3–5 pixels for opening the app (once a day)
 - Home with "Today's small things" and the next small step
 - Add a task by typing or with a simulated voice screen
 - Split screen: break a task into steps, tap "Smaller!" to break them down further, "Bigger" to go back
@@ -73,7 +73,7 @@ src/
   core/render.js            draws the current screen and any open sheet
   core/main.js              page-wide click/keyboard/input listeners, first render
   features/
-    opening/                first screen and its rotating messages
+    opening/                first screen and the daily pixels for opening the app
     home/                   today's task cards, "Things you did today", "How this app works"
     care/                   "Taking care of you" tiles
     add/                    add a task by typing, ideas, simulated voice

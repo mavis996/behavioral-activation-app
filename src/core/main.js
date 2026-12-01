@@ -21,4 +21,5 @@ document.addEventListener("keydown", e => {
 document.getElementById("photoIn").addEventListener("change", e => { loadPhoto(e.target.files[0], S.photoN); e.target.value = ""; });
 document.addEventListener("input", e => { const k = e.target.dataset.set; if (k) S.settings[k] = e.target.value; });
 
+giveOpenGift();
 render();

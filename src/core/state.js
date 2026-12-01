@@ -1,11 +1,11 @@
 /* ---------- State ----------
    Everything the app knows lives in S. These are the starting values;
    core/storage.js then loads anything saved on this device on top.
-   Loaded after the feature files because it uses splitTask() and OPENINGS from them. */
+   Loaded after the feature files because it uses splitTask() from them. */
 const S = {
-  view: "opening", opens: 0, openIdx: Math.floor(Math.random() * OPENINGS.length),
+  view: "opening", opens: 0, openIdx: Math.floor(Math.random() * 3), openGift: 0, giftDay: null,
   tasks: [{ id: uid++, title: "Drink some water", suggested: true, steps: splitTask("water"), history: [] }],
-  doneLog: [], moods: [], pixels: 0,
+  doneLog: [], moods: [], pixels: 0, earned: [],
   art: { key: "garden", placed: new Set() },
   collection: [{ key: "hills", placed: new Set([...Array(144).keys()]) }],
   settings: { basics: ["water", "food", "break", "face"], notif: true, times: ["Midday"], tone: "Gentle", tracking: false, contactName: "Sam", contactPhone: "(555) 012-3456" },

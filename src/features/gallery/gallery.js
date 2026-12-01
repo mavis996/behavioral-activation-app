@@ -7,7 +7,7 @@ V.gallery = () => {
   const complete = a.placed.size >= total;
   const cells = [...Array(total).keys()].map(i => {
     const on = a.placed.has(i);
-    return `<button class="px ${on ? "on" : ""} ${S.justPlaced.has(i) ? "pop" : ""}" data-act="px" data-i="${i}" ${on ? `style="background:${cellColor(a, i)}" aria-label="Placed"` : `aria-label="Empty spot"`}></button>`;
+    return `<button class="px ${on ? "on" : ""} ${S.justPlaced.has(i) ? "pop" : ""}" data-act="px" data-i="${i}" ${on ? `style="background:${cellColor(a, i)}" aria-label="${esc(pixelNote(a, i))}"` : `aria-label="Empty spot"`}></button>`;
   }).join("");
   S.justPlaced = new Set();
   const status = complete
@@ -53,7 +53,20 @@ SHEETS.newArt = () => `<div class="sheet-bg" data-act="closeSheet"><div class="s
     <div class="stack">${Object.entries(PICTURES).map(([k, p]) => `<button class="btn btn-soft" data-act="startArt" data-k="${k}">${p.name}</button>`).join("")}</div>
     <button class="link" data-act="closeSheet">Not now</button></div></div>`;
 
+/* What a placed pixel was for, e.g. "Put on shoes, Tuesday 4:10pm". */
+function pixelNote(a, i) {
+  const note = a.notes && a.notes[i];
+  if (!note) return "This one was here from the start.";
+  const d = new Date(note.at);
+  const old = Date.now() - note.at > 6 * 864e5;
+  const day = d.toLocaleDateString(undefined, old ? { month: "short", day: "numeric" } : { weekday: "long" });
+  const time = d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }).replace(/\s/g, "").toLowerCase();
+  return `${note.text}, ${day} ${time}`;
+}
+
 function placePixel(i, quiet) {
+  const note = S.earned.shift(); // oldest earned pixel goes down first
+  if (note) (S.art.notes ||= {})[i] = note;
   S.art.placed.add(i); S.pixels--; S.justPlaced.add(i);
   if (S.art.placed.size >= artN(S.art) ** 2) toast("Your picture is finished.");
   if (!quiet) render();
@@ -62,7 +75,7 @@ function placePixel(i, quiet) {
 Object.assign(ACT, {
   px(e, el) {
     const i = +el.dataset.i;
-    if (S.art.placed.has(i)) return;
+    if (S.art.placed.has(i)) { toast(pixelNote(S.art, i)); return; }
     if (S.pixels <= 0) { toast("This spot is saved for a future pixel."); return; }
     placePixel(i);
   },
