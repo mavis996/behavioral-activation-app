@@ -59,7 +59,7 @@ Object.assign(ACT, {
   toggle(e, el) { const k = el.dataset.k; S.settings[k] = !S.settings[k]; render(); },
   time(e, el) { const t = el.dataset.t, a = S.settings.times; a.includes(t) ? a.splice(a.indexOf(t), 1) : a.push(t); render(); },
   tone(e, el) { S.settings.tone = el.dataset.t; render(); },
-  reopen() { S.opens++; S.openIdx++; go("opening"); },
+  reopen() { S.opens++; S.openIdx++; giveOpenGift(true); go("opening"); }, // prototype tool: always gives a fresh gift
   clear() { S.tasks = []; go("home"); },
   startOver() { if (confirm("Clear everything saved on this device and start fresh?")) clearSaved(); },
 });

@@ -28,7 +28,10 @@ const topbar = (extra = "") => `<div class="topbar"><span class="brand"><svg wid
    Each earned pixel remembers what it was for (S.earned), so a placed pixel can show its task later. */
 function recordDone(text, title) {
   S.doneLog.push({ text, title });
-  S.pixels += 3;
+  earnPixels(3, text);
+}
+function earnPixels(n, text) {
+  S.pixels += n;
   const at = Date.now();
-  for (let k = 0; k < 3; k++) S.earned.push({ text, at });
+  for (let k = 0; k < n; k++) S.earned.push({ text, at });
 }
