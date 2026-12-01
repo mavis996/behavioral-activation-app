@@ -13,6 +13,7 @@ function render() {
   if (S.view === "gallery") drawThumbs();
   if (S.editStep) { const e = document.getElementById("edit-" + S.editStep); if (e) { e.focus(); e.select(); } }
   if (S.view === "split" && S.draft) S.draft.steps.forEach(s => delete s.fresh);
+  saveState();
 }
 
 Object.assign(ACT, {
