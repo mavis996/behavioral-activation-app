@@ -1,0 +1,15 @@
+/* Gallery: the pixel artwork, the collection and the "Start a new one" sheet. */
+.canvas-wrap { background: var(--surface); border-radius: var(--r-lg); padding: 14px; box-shadow: var(--shadow); }
+.pixels { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; aspect-ratio: 1; max-width: 100%; }
+.px { border-radius: 4px; border: 1px dashed var(--line); background: transparent; aspect-ratio: 1; }
+.px.on { border: 0; }
+.px.pop { animation: pop .5s cubic-bezier(.3,1.6,.5,1) both; }
+@keyframes pop { from { transform: scale(.2); } to { transform: scale(1); } }
+.collection { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.thumb { display: flex; flex-direction: column; gap: 6px; font-size: 13px; text-align: center; color: var(--muted); }
+.thumb canvas { width: 100%; aspect-ratio: 1; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); image-rendering: pixelated; }
+.thumb.current canvas { border: 2px solid var(--leaf); }
+
+/* Own-photo note in the "Start a new one" sheet */
+.photo-note { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; color: var(--muted); }
+.photo-note svg { flex: none; width: 16px; height: 16px; margin-top: 2px; color: var(--leaf); }

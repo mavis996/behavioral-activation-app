@@ -1,0 +1,15 @@
+/* Add a task: typing screen and the simulated voice screen. */
+.text-in { width: 100%; padding: 18px 20px; border-radius: var(--r-md); border: 1.5px solid var(--line); background: var(--surface); font-size: 19px; }
+.text-in:focus { outline: none; border-color: var(--leaf); }
+.mic-big { width: 128px; height: 128px; border-radius: 50%; background: var(--sand); color: var(--clay); display: grid; place-items: center; align-self: center; border: 1px solid var(--line); }
+.mic-big svg { width: 48px; height: 48px; }
+.or { text-align: center; color: var(--muted); font-size: 14px; }
+
+/* Voice */
+.voice { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center; padding: 40px 24px 32px; background: var(--leaf-soft); gap: 24px; }
+.wave { display: flex; align-items: center; gap: 7px; height: 110px; }
+.wave span { width: 9px; border-radius: 9px; background: var(--leaf); height: 20%; animation: wave 1.1s ease-in-out infinite; }
+@keyframes wave { 0%,100% { height: 18%; } 50% { height: 95%; } }
+.transcript { font-family: var(--display); font-size: 28px; min-height: 2.6em; display: grid; place-items: center; }
+.arrow-btn { width: 84px; height: 84px; border-radius: 50%; background: var(--leaf); color: var(--on-leaf); display: grid; place-items: center; box-shadow: var(--shadow); }
+.arrow-btn svg { width: 34px; height: 34px; }

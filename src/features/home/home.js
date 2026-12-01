@@ -1,0 +1,75 @@
+/* ---------- Home ----------
+   "Today's small things": one card per task showing its next small step,
+   the "Things you did today" list, and the "How this app works" sheet.
+   The "Taking care of you" tiles live in features/care. */
+
+V.home = () => {
+  const tasks = S.tasks;
+  let body;
+  if (!tasks.length) {
+    body = `<div class="empty">
+      <h1>Nothing here yet.</h1>
+      <p class="muted">Want to add one small thing?</p>
+      <button class="plus-big" data-go="add" aria-label="Add one small thing">${I.plus}</button>
+    </div>`;
+  } else {
+    body = `<h1>Today's small things</h1>
+    <div class="stack" style="gap:16px">${tasks.map(taskCard).join("")}</div>
+    <button class="btn btn-soft" data-go="add">${I.plus.replace("<svg", '<svg width="20" height="20"')}Add one small thing</button>`;
+  }
+  const done = S.doneLog.length ? `<section class="stack" style="gap:10px; margin-top:4px">
+      <p class="label">Things you did today</p>
+      <ul class="done-list">${S.doneLog.map(d => `<li>${I.leaf}<span>${esc(d.text)}</span></li>`).join("")}</ul>
+    </section>` : "";
+  return topbar(`<button class="icon-btn" data-act="how" aria-label="How this app works">?</button>`) +
+    `<div class="screen">${body}${careSection()}${done}</div>`;
+};
+
+function taskCard(t) {
+  const next = t.steps.find(s => !s.done);
+  const doneCount = t.steps.filter(s => s.done).length;
+  const inner = next ? `
+      <div class="next-step">
+        <span class="label">Next small step</span>
+        <span class="text">${esc(next.text)}</span>
+      </div>
+      <button class="btn btn-primary" data-act="homeCheck" data-task="${t.id}" data-step="${next.id}">${I.check.replace("<svg", '<svg width="22" height="22"')}I did this</button>
+      <div class="quiet-links">
+        <button class="link" data-act="skip" data-task="${t.id}" data-step="${next.id}">Not this one</button>
+        <button class="link" data-act="open" data-task="${t.id}">See all steps</button>
+      </div>`
+    : `<div class="next-step"><span class="text">You did this today.</span><span class="muted small">That's enough. Really.</span></div>
+       <button class="link" data-act="open" data-task="${t.id}" style="align-self:flex-start; padding-left:0">See the steps</button>`;
+  return `<article class="card">
+    ${t.suggested ? `<span class="label">A gentle suggestion</span>` : ""}
+    <button class="task-title" data-act="open" data-task="${t.id}">${esc(t.title)}</button>
+    ${doneCount && next ? `<p class="small muted">${I.leaf.replace("<svg", '<svg width="14" height="14" style="vertical-align:-2px;color:var(--leaf)"')} ${doneCount === 1 ? "One step done already." : doneCount + " steps done already."}</p>` : ""}
+    ${inner}
+  </article>`;
+}
+
+SHEETS.how = () => `<div class="sheet-bg" data-act="closeSheet"><div class="sheet" role="dialog" aria-label="How this app works">
+    <h2>How this app works</h2>
+    <ul class="how"><li><span>1</span>Pick one small thing you'd like to do.</li><li><span>2</span>We break it into tiny steps. Make them smaller anytime.</li><li><span>3</span>Do one step if you want. That counts.</li></ul>
+    <button class="btn btn-primary" data-act="closeSheet">Okay</button></div></div>`;
+
+function findTask(id) { return S.tasks.find(t => t.id === +id); }
+
+Object.assign(ACT, {
+  how() { S.sheet = "how"; render(); },
+  homeCheck(e, el) {
+    const t = findTask(el.dataset.task), s = t.steps.find(x => x.id === +el.dataset.step);
+    s.done = true; recordDone(s.text, t.title);
+    const allDone = t.steps.every(x => x.done);
+    S.last = { text: allDone ? `“${t.title}”, all of it.` : `Done: ${s.text}` };
+    S.afterStage = "mood"; S.mood = null; go("after");
+  },
+  skip(e, el) {
+    const t = findTask(el.dataset.task), i = t.steps.findIndex(x => x.id === +el.dataset.step);
+    const left = t.steps.filter(x => !x.done);
+    if (left.length > 1) { const [s] = t.steps.splice(i, 1); t.steps.push(s); toast("Sure. Here's another one."); }
+    else toast("That's okay. It'll be here if you want it.");
+    render();
+  },
+  open(e, el) { const t = findTask(el.dataset.task); S.draft = Object.assign(t, { isNew: false }); S.openStep = S.editStep = null; go("split"); },
+});
