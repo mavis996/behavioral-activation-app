@@ -16,6 +16,7 @@ Out of the box the app uses built-in example steps. To get real AI steps, set up
 - Home with "Today's small things" and the next small step
 - Add a task by typing or with a simulated voice screen
 - Split screen: break a task into steps, tap "Smaller!" to break them down further, "Bigger" to go back
+- When a task is too vague to break down (like "hydrate"), the AI says it isn't sure and asks what you mean, with a few guesses to tap, a box to say it your way, or "Just give me some steps"
 - A calm moment after each step, with an optional mood check
 - "Taking care of you" cards on Home for basics like water, food and a bathroom break: one tap counts, and you choose which cards show in Settings
 - A pixel-art gallery that only grows, including turning your own photo into a pixel picture (12×12 or 16×16) that fills in as you go. The photo is processed in the browser and never uploaded
@@ -30,7 +31,7 @@ The only thing that leaves the device is the task or step text sent to the AI fu
 
 ## AI steps (optional): Supabase + Gemini
 
-`supabase/functions/split-task/index.ts` is a Supabase Edge Function. It keeps the Gemini API key as a Supabase secret and asks Gemini (`gemini-3.5-flash-lite` by default) for steps. It handles three requests: first steps for a new task, "Smaller!", and "This doesn't fit". If the function is missing, slow (over 9 seconds) or returns an error, the app quietly uses the built-in steps.
+`supabase/functions/split-task/index.ts` is a Supabase Edge Function. It keeps the Gemini API key as a Supabase secret and asks Gemini (`gemini-3.5-flash-lite` by default) for steps. It handles three requests: first steps for a new task (or a clarifying question if the task is too vague), "Smaller!", and "This doesn't fit". If the function is missing, slow (over 9 seconds) or returns an error, the app quietly uses the built-in steps.
 
 Set it up in the Supabase dashboard, no CLI needed:
 

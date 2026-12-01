@@ -1,7 +1,9 @@
 /* Supabase Edge Function: split-task
    Breaks a task into tiny steps with Gemini. The Gemini key lives here as a Supabase secret
    (GEMINI_API_KEY), never in the app. The app sends one of:
-     { mode: "split",   task }                 -> { steps: string[] }      first steps for a new task
+     { mode: "split",   task }                 -> { steps: string[] }      first steps for a new task,
+                                                 or { question, choices }  if the task is too vague
+       (add answer: "..." with what they meant, or sure: true, to always get steps)
      { mode: "smaller", task, steps: string[] } -> { groups: string[][] }   each step broken down further
      { mode: "alt",     task, step, steps }     -> { steps: [string] }      a gentler swap for one step
    Nothing is stored. */
@@ -25,6 +27,17 @@ const STEPS = {
   type: "object",
   properties: { steps: { type: "array", items: { type: "string" }, minItems: 1, maxItems: 6 } },
   required: ["steps"],
+};
+// For a new task: either steps, or (when it's too vague) a question with tappable choices.
+const SPLIT = {
+  type: "object",
+  properties: {
+    sure: { type: "boolean" },
+    question: { type: "string" },
+    choices: { type: "array", items: { type: "string" }, maxItems: 3 },
+    steps: { type: "array", items: { type: "string" }, maxItems: 6 },
+  },
+  required: ["sure"],
 };
 const GROUPS = {
   type: "object",
@@ -69,8 +82,21 @@ Deno.serve(async req => {
 
   try {
     if (body.mode === "split") {
-      const r = await ask(`Task: "${task}"\nGive 3 to 5 steps that take them from where they are now all the way through the task. The last step is the moment it's done (for example, "Take a sip of water"). Spend most steps on the task itself, not on getting up or moving around.`, STEPS);
-      return json({ steps: clean(r.steps) });
+      const how = `Give 3 to 5 steps that take them from where they are now all the way through the task. The last step is the moment it's done (for example, "Take a sip of water"). Spend most steps on the task itself, not on getting up or moving around.`;
+      const answer = short(body.answer, 200);
+      if (answer || body.sure === true) {
+        const r = await ask(`Task: "${task}"${answer ? `\nWhat they mean: "${answer}"` : ""}\n${how}`, STEPS);
+        return json({ steps: clean(r.steps) });
+      }
+      const r = await ask(`Task: "${task}"
+First decide whether you can tell what they actually want to do.
+If it's vague and you would have to guess (one broad word like "hydrate" or "organize", a feeling, or something that could mean very different actions), set sure to false. Write one short, kind question that offers your best guess, like "Do you mean drinking some water?", and give 2 or 3 short, specific versions of the task as choices, like "Drink a glass of water". Leave steps empty.
+If the task is clear enough, set sure to true and fill steps. ${how}`, SPLIT);
+      const question = short(r.question, 140);
+      if (r.sure === false && question) return json({ question, choices: clean(r.choices).slice(0, 3) });
+      const steps = clean(r.steps);
+      if (!steps.length) throw new Error("No steps and no question");
+      return json({ steps });
     }
     if (body.mode === "smaller") {
       if (!others.length) return json({ error: "Missing steps" }, 400);
