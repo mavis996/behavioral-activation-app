@@ -1,0 +1,25 @@
+/* Split: a task broken into steps, with Smaller!/Bigger and per-step options. */
+.orig { background: var(--sand); border-radius: var(--r-md); padding: 16px 18px; }
+.orig .t { font-family: var(--display); font-size: 24px; line-height: 1.2; }
+.steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.step { background: var(--surface); border-radius: var(--r-md); border: 1px solid var(--line); }
+.step-main { display: flex; align-items: center; gap: 12px; padding: 10px 8px 10px 12px; min-height: 60px; }
+.check { flex: none; width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--leaf); display: grid; place-items: center; color: var(--on-leaf); }
+.check svg { width: 20px; height: 20px; opacity: 0; }
+.step.done .check { background: var(--leaf); }
+.step.done .check svg { opacity: 1; }
+.step .st { flex: 1; min-width: 0; font-size: 17px; }
+.step.done .st { color: var(--muted); }
+.more { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: var(--muted); }
+.step-actions { display: flex; gap: 6px; padding: 0 10px 12px 60px; flex-wrap: wrap; }
+.step-actions button { font-size: 14px; padding: 8px 12px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); }
+.edit-in { flex: 1; min-width: 0; padding: 8px 10px; border-radius: 10px; border: 1.5px solid var(--leaf); background: var(--bg); font-size: 17px; }
+.fresh { animation: fresh .6s ease both; }
+@keyframes fresh { from { background: var(--leaf-soft); transform: translateX(-4px); } to { background: var(--surface); transform: none; } }
+.smaller { min-height: 72px; font-size: 22px; letter-spacing: .04em; font-weight: 600; background: var(--clay); color: var(--on-leaf); }
+.smaller svg { width: 26px; height: 26px; }
+.ai-note { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: var(--muted); }
+.ai-note svg { flex: none; width: 18px; height: 18px; margin-top: 2px; color: var(--clay); }
+.thinking { display: flex; flex-direction: column; gap: 10px; }
+.thinking div { height: 60px; border-radius: var(--r-md); background: linear-gradient(90deg, var(--surface), var(--leaf-soft), var(--surface)); background-size: 200% 100%; animation: shimmer 1.2s linear infinite; }
+@keyframes shimmer { to { background-position: -200% 0; } }

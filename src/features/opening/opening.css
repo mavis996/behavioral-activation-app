@@ -1,0 +1,7 @@
+/* Opening: the first screen, with a calm scene and a kind message. */
+.opening { flex: 1; display: flex; flex-direction: column; justify-content: space-between; padding: 28px 24px 24px; gap: 24px; background: linear-gradient(180deg, var(--leaf-soft) 0%, var(--bg) 62%); }
+.opening .art { flex: 1; display: grid; place-items: center; min-height: 160px; }
+.opening .art svg { width: min(240px, 70%); height: auto; animation: breathe 6s ease-in-out infinite; }
+.opening .msg { font-family: var(--display); font-size: 30px; line-height: 1.22; text-wrap: balance; }
+.welcome { font-size: 16px; color: var(--leaf); font-weight: 500; }
+@keyframes breathe { 0%,100% { transform: scale(1); } 50% { transform: scale(1.035); } }

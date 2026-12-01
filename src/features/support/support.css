@@ -1,0 +1,4 @@
+/* "Need help now?" support screen. */
+.support-card { background: var(--surface); border-radius: var(--r-md); padding: 18px; display: flex; flex-direction: column; gap: 6px; border: 1px solid var(--line); }
+.support-card .num { font-size: 26px; font-weight: 600; color: var(--leaf); user-select: all; font-variant-numeric: tabular-nums; }
+.support-card a { color: var(--leaf); }

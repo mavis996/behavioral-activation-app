@@ -1,0 +1,21 @@
+/* Home: today's task cards, the done list, the empty state and the "How this app works" sheet. */
+.task-title { font-family: var(--display); font-size: 21px; text-align: left; line-height: 1.25; }
+.next-step { background: var(--leaf-soft); border-radius: var(--r-md); padding: 16px 18px; display: flex; flex-direction: column; gap: 4px; }
+.next-step .text { font-size: 20px; font-weight: 500; }
+.quiet-links { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.quiet-links .link { padding: 6px 2px; font-size: 14px; }
+
+/* Done list */
+.done-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.done-list li { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; }
+.done-list li svg { flex: none; width: 18px; height: 18px; margin-top: 3px; color: var(--leaf); }
+
+/* Empty */
+.empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 22px; padding: 20px 0; }
+.plus-big { width: 112px; height: 112px; border-radius: 50%; background: var(--leaf); color: var(--on-leaf); display: grid; place-items: center; box-shadow: var(--shadow); }
+.plus-big svg { width: 44px; height: 44px; }
+
+/* "How this app works" sheet */
+.how { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.how li { display: flex; gap: 14px; align-items: flex-start; font-size: 17px; }
+.how li span { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--leaf-soft); color: var(--leaf); display: grid; place-items: center; font-weight: 600; font-size: 14px; }

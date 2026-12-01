@@ -1,0 +1,65 @@
+/* Theme: colors, fonts, page reset and the phone-sized app shell.
+   Every feature's CSS builds on the tokens defined here. */
+
+/* Standalone page: keep content clear of the notch and the home bar. */
+html { box-sizing: border-box; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+body { margin: 0; }
+[hidden] { display: none !important; }
+
+/* Layout: one phone-sized app shell, centered on wide screens; one main thing per screen, bottom nav on the three home screens. */
+:root {
+  --bg: #e6efe0;        /* light sage ground */
+  --surface: #f8f9f2;   /* soft paper for cards */
+  --ink: #2e392d;       /* deep moss text */
+  --muted: #687262;     /* quiet secondary text */
+  --leaf: #587a52;      /* primary action green */
+  --on-leaf: #fbfcf6;
+  --leaf-soft: #cfe0c5; /* pale leaf tint */
+  --clay: #a87b52;      /* warm earth accent */
+  --sand: #efe5d2;      /* warm sand tint */
+  --line: #d2ddc9;
+  --shadow: 0 1px 2px rgba(46,57,45,.06), 0 8px 24px rgba(46,57,45,.07);
+  --display: "Young Serif", Georgia, "Times New Roman", serif;
+  --body: "Lexend", ui-rounded, "Segoe UI", system-ui, sans-serif;
+  --r-lg: 28px; --r-md: 20px; --r-sm: 14px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #19201a; --surface: #222b22; --ink: #e4ebdc; --muted: #a2ad99; --leaf: #9ec391; --on-leaf: #142014;
+  --leaf-soft: #2e3e2b; --clay: #d3a97c; --sand: #39322a; --line: #33402f; --shadow: 0 1px 2px rgba(0,0,0,.25), 0 8px 24px rgba(0,0,0,.25);
+  color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #19201a; --surface: #222b22; --ink: #e4ebdc; --muted: #a2ad99; --leaf: #9ec391; --on-leaf: #142014;
+  --leaf-soft: #2e3e2b; --clay: #d3a97c; --sand: #39322a; --line: #33402f; --shadow: 0 1px 2px rgba(0,0,0,.25), 0 8px 24px rgba(0,0,0,.25);
+  color-scheme: dark; }
+
+html, body { height: 100%; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { overscroll-behavior: none; }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.5; font-weight: 400; -webkit-font-smoothing: antialiased; }
+* { box-sizing: border-box; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; padding: 0; }
+:focus-visible { outline: 3px solid var(--clay); outline-offset: 3px; border-radius: 12px; }
+
+.shell { position: relative; height: 100%; width: 100%; margin: 0 auto; display: flex; flex-direction: column; background: var(--bg); overflow: hidden; }
+@media (min-width: 560px) and (min-height: 700px) {
+  body { display: grid; place-items: center; padding-block: 24px; }
+  .shell { height: min(844px, 100%); width: 390px; border-radius: 40px; border: 1px solid var(--line); box-shadow: var(--shadow); }
+}
+.screen { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 12px 22px 28px; display: flex; flex-direction: column; gap: 20px; }
+.screen.center { justify-content: center; }
+
+/* Type */
+h1, h2 { font-family: var(--display); font-weight: 400; margin: 0; text-wrap: balance; line-height: 1.2; }
+h1 { font-size: 28px; }
+h2 { font-size: 22px; }
+p { margin: 0; }
+.muted { color: var(--muted); }
+.small { font-size: 14px; }
+.label { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+
+/* Motion */
+.fade-in { animation: fade .5s ease both; }
+@keyframes fade { from { opacity: .001; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
