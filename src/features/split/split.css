@@ -10,6 +10,7 @@
 .step.done .check svg { opacity: 1; }
 .step .st { flex: 1; min-width: 0; font-size: 17px; }
 .step.done .st { color: var(--muted); }
+.step.pending .st { opacity: .45; transition: opacity .3s; }
 .more { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: var(--muted); }
 .step-actions { display: flex; gap: 6px; padding: 0 10px 12px 60px; flex-wrap: wrap; }
 .step-actions button { font-size: 14px; padding: 8px 12px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); }
@@ -23,3 +24,12 @@
 .thinking { display: flex; flex-direction: column; gap: 10px; }
 .thinking div { height: 60px; border-radius: var(--r-md); background: linear-gradient(90deg, var(--surface), var(--leaf-soft), var(--surface)); background-size: 200% 100%; animation: shimmer 1.2s linear infinite; }
 @keyframes shimmer { to { background-position: -200% 0; } }
+
+/* Ask screen: the AI isn't sure what a vague task means. */
+.ask-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+.ask-q { font-family: var(--display); font-size: 22px; line-height: 1.25; }
+.ask-form { display: flex; gap: 8px; }
+.ask-form .text-in { flex: 1; min-width: 0; }
+.ask-form .btn { flex: none; width: 56px; padding: 0; display: grid; place-items: center; }
+.ask-card .chip, .ask-card .text-in { background: var(--bg); }
+.ask-card .text-in { padding: 14px 16px; font-size: 17px; }
