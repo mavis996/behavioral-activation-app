@@ -1,6 +1,6 @@
-/* ---------- Mock "AI" splitter ----------
+/* ---------- Step splitter ----------
    Turns a task title into small steps, and a step into even smaller ones.
-   This is canned data, not a live model. */
+   The canned data here is the fallback; the live AI calls are at the bottom. */
 const TASKS = [
   { k: /walk|outside|fresh air/i, steps: ["Get out of bed", "Put on a sweater", "Put on shoes", "Go out the door"] },
   { k: /water|drink/i, steps: ["Find a cup", "Fill it with water", "Take one sip"] },
@@ -58,4 +58,56 @@ function smallerOf(step) {
   if (step.done || step.atom) return null;
   if (SMALLER[step.text]) return SMALLER[step.text].map(s => mk(s, { fresh: true }));
   return [mk("Take one slow breath", { atom: true, fresh: true }), mk(step.text, { atom: true, fresh: true })];
+}
+
+/* ---------- Live AI (optional) ----------
+   Paste your Supabase function URL below to get steps from Gemini
+   (see supabase/functions/split-task). Leave it empty to use only the canned steps above.
+   Any error, timeout or odd answer falls back to the canned steps, so the app always works. */
+const AI_URL = "https://brpxozhxpcusuunydzsa.supabase.co/functions/v1/split-task";
+const MAX_DEPTH = 2; // how many times "Smaller!" can break an AI step down further
+
+async function askAI(body) {
+  if (!AI_URL) return null;
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 9000);
+  try {
+    const res = await fetch(AI_URL, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), signal: ctrl.signal });
+    return res.ok ? await res.json() : null;
+  } catch { return null; }
+  finally { clearTimeout(timer); }
+}
+
+/* First steps for a new task: { steps }, or { question, choices } when the AI isn't sure what it means.
+   opts: { answer } what they meant, or { sure: true } to always get steps. */
+async function splitTaskAI(title, opts = {}) {
+  const r = await askAI({ mode: "split", task: title, ...opts });
+  if (r?.question) return { question: r.question, choices: r.choices || [] };
+  return { steps: r?.steps?.length ? r.steps.map(s => mk(s)) : splitTask(opts.answer || title) };
+}
+
+/* "Smaller!": break every open step down one level. Returns the new list, or null if nothing could shrink. */
+async function smallerSteps(title, steps) {
+  const todo = steps.filter(s => !s.done && !s.atom && (s.depth || 0) < MAX_DEPTH);
+  if (!todo.length) return null;
+  const r = await askAI({ mode: "smaller", task: title, steps: todo.map(s => s.text) });
+  const groups = r?.groups?.length === todo.length ? r.groups : null;
+  let changed = false;
+  const out = steps.flatMap(s => {
+    const k = todo.indexOf(s);
+    if (k < 0) return [s];
+    const kids = groups ? groups[k].map(t => mk(t, { fresh: true, depth: (s.depth || 0) + 1 })) : smallerOf(s);
+    if (!kids || !kids.length) return [s];
+    changed = true;
+    return kids;
+  });
+  return changed ? out : null;
+}
+
+/* "This doesn't fit": one gentler step in place of the given one. */
+async function altFor(title, step, steps) {
+  const r = await askAI({ mode: "alt", task: title, step: step.text, steps: steps.map(s => s.text) });
+  if (r?.steps?.[0]) return { text: r.steps[0], atom: false };
+  const alt = ALTS[step.text] || GENERIC_ALTS.find(g => g !== step.text);
+  return { text: alt, atom: !SMALLER[alt] };
 }

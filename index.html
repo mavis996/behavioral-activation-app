@@ -38,7 +38,8 @@
 <!-- Plain scripts (no build step, works from file://). They share globals, so order matters:
      1. core/icons.js + core/app.js define I, V, ACT, SHEETS and helpers
      2. features register their screens (V.x), actions (ACT) and sheets (SHEETS)
-     3. core/state.js builds S (it uses splitTask and OPENINGS from the features)
+     3. core/state.js builds S (it uses splitTask and OPENINGS from the features),
+        then core/storage.js loads anything saved on this device into S
      4. core/render.js, then core/main.js wires events and draws the first screen -->
 <script src="src/core/icons.js"></script>
 <script src="src/core/app.js"></script>
@@ -58,6 +59,7 @@
 <script src="src/features/support/support.js"></script>
 
 <script src="src/core/state.js"></script>
+<script src="src/core/storage.js"></script>
 <script src="src/core/render.js"></script>
 <script src="src/core/main.js"></script>
 </body>

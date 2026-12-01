@@ -48,6 +48,8 @@ V.settings = () => {
       <p class="label">Prototype tools</p>
       <button class="btn btn-soft" data-act="reopen">Open the app again</button>
       <button class="btn btn-soft" data-act="clear">Show an empty Home</button>
+      <button class="btn btn-soft" data-act="startOver">Start over</button>
+      <p class="small muted">Your tasks, artwork and settings are saved only on this device. Start over clears them.</p>
     </section>
   </div>`;
 };
@@ -59,4 +61,5 @@ Object.assign(ACT, {
   tone(e, el) { S.settings.tone = el.dataset.t; render(); },
   reopen() { S.opens++; S.openIdx++; go("opening"); },
   clear() { S.tasks = []; go("home"); },
+  startOver() { if (confirm("Clear everything saved on this device and start fresh?")) clearSaved(); },
 });
