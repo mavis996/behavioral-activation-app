@@ -2,10 +2,13 @@
    A task broken into steps: check them off, edit/remove/replace one,
    "Smaller!" to break them down further, "Bigger" to undo.
    Used both for a new task (Save to today) and an existing one (See all steps).
+   If the AI can't tell what a new task means (e.g. "hydrate"), the screen first asks
+   a clarifying question with tappable guesses (askCard) instead of showing steps.
    The step suggestions come from splitter.js (live AI if set up, canned steps otherwise). */
 
 V.split = () => {
   const d = S.draft;
+  if (d.ask && !S.thinking) return askScreen(d);
   const steps = S.thinking
     ? `<div class="thinking" aria-label="Breaking it into small steps"><div></div><div></div><div></div></div>`
     : `<ul class="steps">${d.steps.map(stepRow).join("")}</ul>`;
@@ -25,6 +28,24 @@ V.split = () => {
          <button class="link" data-act="setAside">Set this aside for now</button>`}
   </div>`;
 };
+
+/* The AI isn't sure what the task means: ask, offer its guesses, or let them say it their way. */
+function askScreen(d) {
+  return `<div class="screen">
+    <button class="back" data-act="splitBack">${I.back}Back</button>
+    <div class="orig"><span class="label">You'd like to</span><p class="t">${esc(d.title)}</p></div>
+    <div class="ask-card fade-in">
+      <p class="ai-note">${I.spark}<span>I'm not quite sure what this looks like for you.</span></p>
+      <p class="ask-q">${esc(d.ask.question)}</p>
+      ${d.ask.choices.length ? `<div class="suggest">${d.ask.choices.map((c, i) => `<button class="chip" data-act="askPick" data-i="${i}">${esc(c)}</button>`).join("")}</div>` : ""}
+      <form id="askForm" class="ask-form">
+        <input id="askIn" class="text-in" placeholder="Or say it your way…" autocomplete="off" aria-label="Say what you mean">
+        <button class="btn btn-primary" type="submit" aria-label="Use this">${I.arrow.replace("<svg", '<svg width="22" height="22"')}</button>
+      </form>
+    </div>
+    <button class="link" data-act="askSkip">Just give me some steps</button>
+  </div>`;
+}
 
 function stepRow(s) {
   const open = S.openStep === s.id;
@@ -54,15 +75,37 @@ function startDraft(title) {
   title = title.trim();
   if (!title) { toast("Type a little something, or tap an idea."); return; }
   if (CRISIS.test(title)) { S.supportReason = "task"; S.from = "home"; go("support"); return; }
-  const d = S.draft = { id: uid++, title: title.charAt(0).toUpperCase() + title.slice(1), steps: [], history: [], isNew: true };
-  S.openStep = S.editStep = null; S.thinking = true;
+  S.draft = { id: uid++, title: cap(title), steps: [], history: [], isNew: true };
+  S.openStep = S.editStep = null;
   go("split");
+  fillDraft(S.draft);
+}
+const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+
+/* Ask for steps (or a clarifying question) and put them on the draft.
+   opts: { answer } what they meant, or { sure: true } to skip asking. */
+function fillDraft(d, opts = {}) {
+  d.ask = null; S.thinking = true; render();
   // Wait at least a moment so the "thinking" shimmer doesn't just flash.
-  Promise.all([splitTaskAI(title), new Promise(r => setTimeout(r, 650))]).then(([steps]) => {
+  Promise.all([splitTaskAI(d.title, opts), new Promise(r => setTimeout(r, 650))]).then(([r]) => {
     if (S.draft !== d) return; // they started something else meanwhile
-    d.steps = steps; steps.forEach(s => s.fresh = true);
-    S.thinking = false; render();
+    S.thinking = false;
+    if (r.question) d.ask = r;
+    else { d.steps = r.steps; r.steps.forEach(s => s.fresh = true); }
+    render();
   });
+}
+
+/* Task text sent with "Smaller!" and "This doesn't fit", including what they said they meant. */
+const aiTask = d => d.meant ? `${d.title} (${d.meant})` : d.title;
+
+/* They typed what they meant on the ask screen. */
+function answerAsk(text) {
+  text = text.trim();
+  if (!text) { toast("Type a few words, or tap one of the ideas."); return; }
+  if (CRISIS.test(text)) { S.supportReason = "task"; S.from = "home"; go("support"); return; }
+  S.draft.meant = text;
+  fillDraft(S.draft, { answer: text });
 }
 const snapshot = steps => steps.map(s => ({ ...s }));
 
@@ -73,6 +116,8 @@ function commitEdit() {
 }
 
 Object.assign(ACT, {
+  askPick(e, el) { const d = S.draft; d.title = cap(d.ask.choices[+el.dataset.i]); fillDraft(d, { sure: true }); },
+  askSkip() { fillDraft(S.draft, { sure: true }); },
   splitBack() { S.draft && !S.draft.isNew ? go("home") : go("add"); },
   setAside() { S.tasks = S.tasks.filter(t => t !== S.draft); toast("Set aside. No problem."); go("home"); },
   splitCheck(e, el) {
@@ -98,7 +143,7 @@ Object.assign(ACT, {
     if (s.pending) return;
     s.pending = true; S.openStep = null; render();
     toast("Thanks, I'll adjust.");
-    Object.assign(s, await altFor(d.title, s, d.steps), { fresh: true });
+    Object.assign(s, await altFor(aiTask(d), s, d.steps), { fresh: true });
     delete s.pending; render();
   },
   addStep() { if (S.thinking) return; const s = mk("New step"); S.draft.steps.push(s); S.editStep = s.id; render(); },
@@ -106,7 +151,7 @@ Object.assign(ACT, {
     if (S.thinking) return;
     const d = S.draft, before = snapshot(d.steps);
     S.openStep = S.editStep = null; S.thinking = true; render();
-    const out = await smallerSteps(d.title, d.steps);
+    const out = await smallerSteps(aiTask(d), d.steps);
     S.thinking = false;
     if (S.draft === d && out) { d.history.push(before); d.steps = out; }
     render();
@@ -114,7 +159,7 @@ Object.assign(ACT, {
   },
   bigger() { const d = S.draft; if (S.thinking || !d.history.length) return; d.steps = d.history.pop(); render(); },
   save() {
-    if (S.thinking) return;
+    if (S.thinking || S.draft.ask) return;
     const d = S.draft; d.isNew = false; S.tasks.push(d); S.draft = null;
     toast("Saved to today."); go("home");
   },

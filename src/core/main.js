@@ -9,7 +9,11 @@ document.addEventListener("click", e => {
   if (el.dataset.go) { if (el.dataset.go === "voice") startListening(); go(el.dataset.go); return; }
   const fn = ACT[el.dataset.act]; if (fn) fn(e, el);
 });
-document.addEventListener("submit", e => { e.preventDefault(); if (e.target.id === "addForm") startDraft(document.getElementById("taskIn").value); });
+document.addEventListener("submit", e => {
+  e.preventDefault();
+  if (e.target.id === "addForm") startDraft(document.getElementById("taskIn").value);
+  if (e.target.id === "askForm") answerAsk(document.getElementById("askIn").value);
+});
 document.addEventListener("keydown", e => {
   if (e.target.matches("[data-edit]") && e.key === "Enter") { e.preventDefault(); commitEdit(); }
   if (e.key === "Escape" && S.sheet) { S.sheet = null; render(); }
