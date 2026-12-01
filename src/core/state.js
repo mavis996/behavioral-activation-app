@@ -1,5 +1,6 @@
-/* ---------- State (in memory) ----------
-   Everything the app knows lives in S. It resets on reload.
+/* ---------- State ----------
+   Everything the app knows lives in S. These are the starting values;
+   core/storage.js then loads anything saved on this device on top.
    Loaded after the feature files because it uses splitTask() and OPENINGS from them. */
 const S = {
   view: "opening", opens: 0, openIdx: Math.floor(Math.random() * OPENINGS.length),

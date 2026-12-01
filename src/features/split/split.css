@@ -10,6 +10,7 @@
 .step.done .check svg { opacity: 1; }
 .step .st { flex: 1; min-width: 0; font-size: 17px; }
 .step.done .st { color: var(--muted); }
+.step.pending .st { opacity: .45; transition: opacity .3s; }
 .more { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: var(--muted); }
 .step-actions { display: flex; gap: 6px; padding: 0 10px 12px 60px; flex-wrap: wrap; }
 .step-actions button { font-size: 14px; padding: 8px 12px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); }

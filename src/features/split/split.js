@@ -2,7 +2,7 @@
    A task broken into steps: check them off, edit/remove/replace one,
    "Smaller!" to break them down further, "Bigger" to undo.
    Used both for a new task (Save to today) and an existing one (See all steps).
-   The step suggestions come from splitter.js. */
+   The step suggestions come from splitter.js (live AI if set up, canned steps otherwise). */
 
 V.split = () => {
   const d = S.draft;
@@ -32,7 +32,7 @@ function stepRow(s) {
   const label = editing
     ? `<input class="edit-in" id="edit-${s.id}" value="${esc(s.text)}" aria-label="Edit step" data-edit="${s.id}">`
     : `<span class="st">${esc(s.text)}</span>`;
-  return `<li class="step ${s.done ? "done" : ""} ${s.fresh ? "fresh" : ""}">
+  return `<li class="step ${s.done ? "done" : ""} ${s.fresh ? "fresh" : ""} ${s.pending ? "pending" : ""}">
     <div class="step-main">
       <button class="check" role="checkbox" aria-checked="${s.done}" aria-label="${esc(s.text)}" data-act="splitCheck" data-step="${s.id}">${I.check}</button>
       ${label}
@@ -54,10 +54,15 @@ function startDraft(title) {
   title = title.trim();
   if (!title) { toast("Type a little something, or tap an idea."); return; }
   if (CRISIS.test(title)) { S.supportReason = "task"; S.from = "home"; go("support"); return; }
-  S.draft = { id: uid++, title: title.charAt(0).toUpperCase() + title.slice(1), steps: splitTask(title), history: [], isNew: true };
+  const d = S.draft = { id: uid++, title: title.charAt(0).toUpperCase() + title.slice(1), steps: [], history: [], isNew: true };
   S.openStep = S.editStep = null; S.thinking = true;
   go("split");
-  setTimeout(() => { S.thinking = false; S.draft.steps.forEach(s => s.fresh = true); render(); }, 650);
+  // Wait at least a moment so the "thinking" shimmer doesn't just flash.
+  Promise.all([splitTaskAI(title), new Promise(r => setTimeout(r, 650))]).then(([steps]) => {
+    if (S.draft !== d) return; // they started something else meanwhile
+    d.steps = steps; steps.forEach(s => s.fresh = true);
+    S.thinking = false; render();
+  });
 }
 const snapshot = steps => steps.map(s => ({ ...s }));
 
@@ -88,22 +93,28 @@ Object.assign(ACT, {
     if (S.draft.steps.length <= 1) { toast("Let's keep at least one step."); return; }
     S.draft.steps = S.draft.steps.filter(s => s.id !== +el.dataset.step); S.openStep = null; render();
   },
-  nofit(e, el) {
-    const s = findStep(el.dataset.step);
-    const alt = ALTS[s.text] || GENERIC_ALTS.find(g => g !== s.text);
-    s.text = alt; s.fresh = true; s.atom = !SMALLER[alt]; S.openStep = null;
-    toast("Thanks, I'll adjust."); render();
+  async nofit(e, el) {
+    const d = S.draft, s = findStep(el.dataset.step);
+    if (s.pending) return;
+    s.pending = true; S.openStep = null; render();
+    toast("Thanks, I'll adjust.");
+    Object.assign(s, await altFor(d.title, s, d.steps), { fresh: true });
+    delete s.pending; render();
   },
-  addStep() { const s = mk("New step"); S.draft.steps.push(s); S.editStep = s.id; render(); },
-  smaller() {
-    const d = S.draft, before = snapshot(d.steps); let changed = false;
-    const out = [];
-    d.steps.forEach(s => { const r = smallerOf(s); if (r) { changed = true; out.push(...r); } else out.push(s); });
-    if (!changed) { toast("These are already really small. That's okay."); return; }
-    d.history.push(before); d.steps = out; S.openStep = S.editStep = null; render();
+  addStep() { if (S.thinking) return; const s = mk("New step"); S.draft.steps.push(s); S.editStep = s.id; render(); },
+  async smaller() {
+    if (S.thinking) return;
+    const d = S.draft, before = snapshot(d.steps);
+    S.openStep = S.editStep = null; S.thinking = true; render();
+    const out = await smallerSteps(d.title, d.steps);
+    S.thinking = false;
+    if (S.draft === d && out) { d.history.push(before); d.steps = out; }
+    render();
+    if (!out) toast("These are already really small. That's okay.");
   },
-  bigger() { const d = S.draft; if (!d.history.length) return; d.steps = d.history.pop(); render(); },
+  bigger() { const d = S.draft; if (S.thinking || !d.history.length) return; d.steps = d.history.pop(); render(); },
   save() {
+    if (S.thinking) return;
     const d = S.draft; d.isNew = false; S.tasks.push(d); S.draft = null;
     toast("Saved to today."); go("home");
   },
