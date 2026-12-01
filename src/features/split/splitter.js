@@ -78,10 +78,12 @@ async function askAI(body) {
   finally { clearTimeout(timer); }
 }
 
-/* First steps for a new task. */
-async function splitTaskAI(title) {
-  const r = await askAI({ mode: "split", task: title });
-  return r?.steps?.length ? r.steps.map(s => mk(s)) : splitTask(title);
+/* First steps for a new task: { steps }, or { question, choices } when the AI isn't sure what it means.
+   opts: { answer } what they meant, or { sure: true } to always get steps. */
+async function splitTaskAI(title, opts = {}) {
+  const r = await askAI({ mode: "split", task: title, ...opts });
+  if (r?.question) return { question: r.question, choices: r.choices || [] };
+  return { steps: r?.steps?.length ? r.steps.map(s => mk(s)) : splitTask(opts.answer || title) };
 }
 
 /* "Smaller!": break every open step down one level. Returns the new list, or null if nothing could shrink. */
