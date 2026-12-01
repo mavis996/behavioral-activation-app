@@ -24,8 +24,14 @@ function go(view) { S.view = view; S.sheet = null; render(); const sc = $app.que
 const helpPill = `<button class="help-pill" data-act="support">${I.heart}Need help now?</button>`;
 const topbar = (extra = "") => `<div class="topbar"><span class="brand"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 4C9 4 5 9 5 15c0 1.5.4 3 1 4l1.2-1.2C9 13 12.5 10 16 9c-3 1.8-6 5-7.6 9.6C9.4 19.5 10.7 20 12 20c6 0 8-7 7-16z"/></svg></span><div class="right">${extra}${helpPill}</div></div>`;
 
-/* Every finished step or care tile goes through here: it's logged for "Things you did today" and earns pixels. */
+/* Every finished step or care tile goes through here: it's logged for "Things you did today" and earns pixels.
+   Each earned pixel remembers what it was for (S.earned), so a placed pixel can show its task later. */
 function recordDone(text, title) {
   S.doneLog.push({ text, title });
-  S.pixels += 3;
+  earnPixels(3, text);
+}
+function earnPixels(n, text) {
+  S.pixels += n;
+  const at = Date.now();
+  for (let k = 0; k < n; k++) S.earned.push({ text, at });
 }
