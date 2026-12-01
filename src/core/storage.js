@@ -5,7 +5,7 @@
    If storage is blocked (some private windows), the app still works and forgets on reload.
    Loaded right after core/state.js; render() calls saveState() after every redraw. */
 const SAVE_KEY = "small-steps-v1";
-const KEEP = ["tasks", "doneLog", "moods", "pixels", "settings", "careDone", "photoN"];
+const KEEP = ["tasks", "doneLog", "moods", "pixels", "earned", "settings", "careDone", "photoN"];
 let saving = true;
 
 const dayKey = () => new Date().toDateString();

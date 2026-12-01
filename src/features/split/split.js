@@ -83,6 +83,7 @@ Object.assign(ACT, {
       const k = S.doneLog.map(d => d.text).lastIndexOf(s.text);
       if (k > -1) S.doneLog.splice(k, 1);
       S.pixels = Math.max(0, S.pixels - 3);
+      for (let k = 0; k < 3 && S.earned.length && S.earned[S.earned.length - 1].text === s.text; k++) S.earned.pop();
     }
     render();
   },
