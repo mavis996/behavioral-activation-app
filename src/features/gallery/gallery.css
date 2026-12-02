@@ -14,6 +14,8 @@
 .thumb.current canvas { border: 2px solid var(--leaf); }
 
 /* Own-photo note in the "Start a new one" sheet */
+.art-actions { flex: none; display: flex; gap: 14px; }
+.art-actions .link { padding: 6px 0; }
 .photo-note { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; color: var(--muted); }
 .photo-note svg { flex: none; width: 16px; height: 16px; margin-top: 2px; color: var(--leaf); }
 
