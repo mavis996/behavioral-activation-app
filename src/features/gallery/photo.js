@@ -55,6 +55,13 @@ function photoGrid(p, kind, n) {
   return p.grids[key];
 }
 
+/* Names for photo artworks: trimmed, short, "Your photo" when left empty. */
+const NAME_MAX = 30;
+const cleanName = v => (v || "").trim().replace(/\s+/g, " ").slice(0, NAME_MAX) || "Your photo";
+
+/* Keep what they type in the name box, so switching size or version doesn't lose it. */
+document.addEventListener("input", e => { if (e.target.id === "photoName" && S.photo) S.photo.name = e.target.value; });
+
 const openImage = src => new Promise((ok, no) => { const img = new Image(); img.onload = () => ok(img); img.onerror = no; img.src = src; });
 
 function loadPhoto(file) {
@@ -121,6 +128,9 @@ V.photoPreview = () => {
       <button aria-pressed="${n === 16}" data-act="photoSize" data-n="16">More detail<br><span class="small muted">16 × 16</span></button>
     </div>
     ${ai}
+    <label class="field" for="photoName">Name it, if you like
+      <input id="photoName" value="${esc(p.name || "")}" placeholder="Your photo" maxlength="${NAME_MAX}" autocomplete="off">
+    </label>
     <button class="btn btn-primary" data-act="photoStart">Start this picture</button>
     <button class="link" data-act="pickPhoto">Choose another photo</button>
   </div>`;
@@ -135,7 +145,7 @@ Object.assign(ACT, {
   photoStart() {
     const p = S.photo, n = p.n, kind = p.ai === "ready" ? p.pick : "local";
     S.collection.unshift(S.art);
-    S.art = { key: "custom", custom: { name: "Your photo", n, colors: photoGrid(p, kind, n) }, placed: new Set() };
+    S.art = { key: "custom", custom: { name: cleanName(p.name), n, colors: photoGrid(p, kind, n) }, placed: new Set() };
     S.photo = null;
     toast("Your picture is ready. It fills in as you go.");
     go("gallery");
