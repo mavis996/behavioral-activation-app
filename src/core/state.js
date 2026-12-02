@@ -6,12 +6,17 @@ const S = {
   view: "opening", opens: 0, openIdx: Math.floor(Math.random() * 6), openGift: 0, giftDay: null,
   tasks: [{ id: uid++, title: "Drink some water", suggested: true, steps: splitTask("water"), history: [] }],
   doneLog: [], moods: [], pixels: 0, earned: [],
-  art: { key: "garden", placed: new Set() },
-  collection: [{ key: "hills", placed: new Set([...Array(144).keys()]) }],
+  art: { key: "garden", v: 2, placed: new Set() },
+  collection: [{ key: "hills", v: 2, placed: new Set([...Array(PIC_N * PIC_N).keys()]) }],
   settings: { basics: ["water", "food", "break", "face"], notif: true, times: ["Midday"], tone: "Gentle", tracking: false, contactName: "Sam", contactPhone: "(555) 012-3456" },
-  careDone: {}, photoN: 12, photo: null, renaming: false, draft: null, openStep: null, editStep: null, last: null, afterStage: "mood", mood: null, sheet: null, voiceText: "", thinking: false,
+  careDone: {}, photoN: 24, photo: null, renaming: false, draft: null, openStep: null, editStep: null, last: null, afterStage: "mood", mood: null, sheet: null, voiceText: "", thinking: false,
   supportReason: null, justPlaced: new Set(), from: "home",
 };
-// Seed the current artwork from the ground up so it already looks alive.
-for (let i = 96; i < 144; i++) S.art.placed.add(i);
-[30, 31, 62, 69, 74, 75, 80, 81, 84, 91].forEach(i => S.art.placed.add(i));
+// Seed the current artwork from the ground up so it already looks alive:
+// the grass and soil, plus the middle of each flower and a bit of sun.
+{
+  const U = PIC_N / BLOCK, seed = [];
+  for (let u = 11 * U; u < U * U; u++) seed.push(u);
+  [[6, 11], [16, 8], [25, 13], [6, 15], [16, 14], [25, 17], [24, 6], [26, 6]].forEach(([cx, cy]) => seed.push(Math.floor(cy / BLOCK) * U + Math.floor(cx / BLOCK)));
+  seed.forEach(u => unitCells(S.art, u).forEach(i => S.art.placed.add(i)));
+}

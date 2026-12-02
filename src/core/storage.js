@@ -25,8 +25,8 @@ function loadState() {
   if (!data) return;
   KEEP.forEach(k => { if (k in data) S[k] = data[k]; });
   S.settings = { ...S.settings, ...data.settings }; // keep defaults for settings added later
-  if (data.art) S.art = unpackArt(data.art);
-  if (data.collection) S.collection = data.collection.map(unpackArt);
+  if (data.art) S.art = upgradeArt(unpackArt(data.art));
+  if (data.collection) S.collection = data.collection.map(a => upgradeArt(unpackArt(a)));
   if (data.day !== dayKey()) { S.doneLog = []; S.careDone = {}; }
   // Drop leftovers from a reload mid-request, and keep new ids clear of saved ones.
   S.tasks.forEach(t => t.steps.forEach(s => { delete s.pending; delete s.fresh; }));

@@ -6,8 +6,7 @@
    Only the final grid of colors is kept; the photo is dropped once they leave the preview.
    The hidden <input id="photoIn"> in index.html is wired to loadPhoto() in core/main.js. */
 
-const posterize = v => Math.min(255, Math.round(v / 12) * 12); // light posterize for a pixel-art feel
-const rgb = (d, i) => `rgb(${posterize(d[i])},${posterize(d[i + 1])},${posterize(d[i + 2])})`;
+/* posterize, rgb and modeGrid live in pictures.js. */
 
 /* Square crop from the middle of an image, drawn onto a size × size canvas (white behind transparency). */
 function squareCanvas(img, size, smooth = true) {
@@ -34,18 +33,7 @@ function averageGrid(img, n) {
    (ignoring the cell's edges) instead of an average. That keeps edges crisp. */
 function commonGrid(img, n) {
   const k = 8, size = n * k;
-  const d = squareCanvas(img, size, false).getContext("2d").getImageData(0, 0, size, size).data;
-  const colors = [];
-  for (let cy = 0; cy < n; cy++) for (let cx = 0; cx < n; cx++) {
-    const count = new Map(); let best = "rgb(255,255,255)", top = 0;
-    for (let y = cy * k + 1; y < cy * k + k - 1; y++) for (let x = cx * k + 1; x < cx * k + k - 1; x++) {
-      const key = rgb(d, (y * size + x) * 4), c = (count.get(key) || 0) + 1;
-      count.set(key, c);
-      if (c > top) { top = c; best = key; }
-    }
-    colors.push(best);
-  }
-  return colors;
+  return modeGrid(squareCanvas(img, size, false).getContext("2d").getImageData(0, 0, size, size).data, n, k, 1);
 }
 
 /* The grid for one version ("local" or "ai") at one size, worked out once and remembered. */
@@ -71,6 +59,7 @@ function loadPhoto(file) {
   fr.onerror = fail;
   fr.onload = () => openImage(fr.result).then(img => {
     // ai: "off" (no AI set up), "none" (not asked), "loading", "ready" or "failed"
+    if (!PHOTO_SIZES.includes(S.photoN)) S.photoN = PHOTO_SIZES[0];
     S.photo = { img, n: S.photoN, grids: {}, ai: AI_URL ? "none" : "off", pick: "local" };
     S.sheet = null;
     go("photoPreview");
@@ -96,8 +85,10 @@ async function makeAIVersion() {
   if (S.photo === p && S.view === "photoPreview") render();
 }
 
+/* Photo sizes in cells. Each pixel uncovers a 2 × 2 block, so 24 × 24 takes 144 pixels and 32 × 32 takes 256. */
+const PHOTO_SIZES = [24, 32];
 const previewGrid = (colors, n) =>
-  `<div class="pv-grid" style="grid-template-columns:repeat(${n}, 1fr); gap:${n > 12 ? 2 : 3}px">${colors.map(c => `<span style="background:${c}"></span>`).join("")}</div>`;
+  `<div class="pv-grid" style="grid-template-columns:repeat(${n}, 1fr)">${colors.map(c => `<span style="background:${c}"></span>`).join("")}</div>`;
 
 V.photoPreview = () => {
   const p = S.photo;
@@ -124,8 +115,8 @@ V.photoPreview = () => {
     <div><span class="label">Preview</span><h1>Here's your picture</h1></div>
     ${pictures}
     <div class="seg" style="grid-template-columns:repeat(2, 1fr)">
-      <button aria-pressed="${n === 12}" data-act="photoSize" data-n="12">Quicker<br><span class="small muted">12 × 12</span></button>
-      <button aria-pressed="${n === 16}" data-act="photoSize" data-n="16">More detail<br><span class="small muted">16 × 16</span></button>
+      <button aria-pressed="${n === 24}" data-act="photoSize" data-n="24">Quicker<br><span class="small muted">24 × 24</span></button>
+      <button aria-pressed="${n === 32}" data-act="photoSize" data-n="32">More detail<br><span class="small muted">32 × 32</span></button>
     </div>
     ${ai}
     <label class="field" for="photoName">Name it, if you like
@@ -145,7 +136,7 @@ Object.assign(ACT, {
   photoStart() {
     const p = S.photo, n = p.n, kind = p.ai === "ready" ? p.pick : "local";
     S.collection.unshift(S.art);
-    S.art = { key: "custom", custom: { name: cleanName(p.name), n, colors: photoGrid(p, kind, n) }, placed: new Set() };
+    S.art = { key: "custom", custom: { name: cleanName(p.name), n, block: BLOCK, colors: photoGrid(p, kind, n) }, placed: new Set() };
     S.photo = null;
     toast("Your picture is ready. It fills in as you go.");
     go("gallery");
