@@ -1,7 +1,11 @@
 /* ---------- Need help now? ----------
    Crisis lines and the trusted contact. Opened from the help pill,
-   or automatically when a typed task matches CRISIS (see startDraft in features/split). */
-const CRISIS = /suicid|kill myself|end my life|self[- ]?harm|hurt myself|cut myself|want to die|don'?t want to live/i;
+   or automatically (openCrisis) when something they type matches CRISIS, or when the AI
+   function flags it as a crisis (see features/split). The keyword list works even without the AI. */
+const CRISIS = /suicid|kill (my ?self|me)|\bkms\b|end (my life|it all)|take my (own )?life|self[- ]?harm|hurt(ing)? myself|cut(ting)? myself|overdose|(want|wanna|wish I could|going) to die|wish I (was|were) dead|better off (dead|without me)|don'?t want to (live|be alive|be here|exist|wake up)|no reason to live|(can'?t|cannot) go on|not worth living|nothing to live for/i;
+
+/* Open the support screen for something they wrote (typed, or flagged by the AI). */
+function openCrisis() { S.thinking = false; S.supportReason = "task"; S.from = "home"; go("support"); }
 
 V.support = () => {
   const st = S.settings;

@@ -29,6 +29,15 @@ There is no database. Tasks, artwork (including a photo turned into pixels), set
 
 The only thing that leaves the device is the task or step text sent to the AI function, and only if it's set up. Text that matches the crisis-word check goes to the support screen and is never sent.
 
+## Crisis check
+
+There are two layers:
+
+1. **In the app** (`src/features/support/support.js`): a keyword list (for example "suicide", "want to die", "can't go on", "better off without me"). Anything typed that matches it, whether a new task, an answer to the AI's question, or an edited step, opens the "Need help now?" screen and is never sent to the AI. This works even without the AI.
+2. **In the AI function**: Gemini is told to set `crisis` to true when anything hints at suicide, self-harm or not being able to go on, including indirect wording the keyword list can't catch. The function then answers `{ "crisis": true }` instead of steps, in all three modes (new task, "Smaller!" and "This doesn't fit"), and the app opens the support screen.
+
+Neither layer is perfect, so the "Need help now?" button stays on every main screen.
+
 ## AI steps (optional): Supabase + Gemini
 
 `supabase/functions/split-task/index.ts` is a Supabase Edge Function. It keeps the Gemini API key as a Supabase secret and asks Gemini (`gemini-3.5-flash-lite` by default) for steps. It handles three requests: first steps for a new task (or a clarifying question if the task is too vague), "Smaller!", and "This doesn't fit". If the function is missing, slow (over 9 seconds) or returns an error, the app quietly uses the built-in steps.
