@@ -1,7 +1,7 @@
 /* Add a task: typing screen and the simulated voice screen. */
 .text-in { width: 100%; padding: 18px 20px; border-radius: var(--r-md); border: 1.5px solid var(--line); background: var(--surface); font-size: 19px; }
 .text-in:focus { outline: none; border-color: var(--leaf); }
-.mic-big { width: 128px; height: 128px; border-radius: 50%; background: var(--sand); color: var(--clay); display: grid; place-items: center; align-self: center; border: 1px solid var(--line); }
+.mic-big { flex: none; width: 128px; height: 128px; border-radius: 50%; background: var(--sand); color: var(--clay); display: grid; place-items: center; align-self: center; border: 1px solid var(--line); }
 .mic-big svg { width: 48px; height: 48px; }
 .or { text-align: center; color: var(--muted); font-size: 14px; }
 

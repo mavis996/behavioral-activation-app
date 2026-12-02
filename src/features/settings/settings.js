@@ -33,8 +33,17 @@ V.settings = () => {
       <h2>Learning</h2>
       <div class="toggle-row"><div><p>Let the app learn from your tasks and mood to make better suggestions?</p></div>
         <button class="switch" role="switch" aria-checked="${st.tracking}" aria-label="Learning from tasks and mood" data-act="toggle" data-k="tracking"></button></div>
-      <p class="small muted">It notes when you do things and how you felt. It stays private on your phone.</p>
+      <p class="small muted">It looks at when you did things and how you felt, to show what helps. This stays on your phone.</p>
       ${st.tracking ? `<div class="helps fade-in"><span class="label">What helps you</span>${helps}</div>` : ""}
+    </section>
+
+    <section class="card set-group">
+      <h2>Your privacy</h2>
+      <ul class="privacy">
+        <li>${I.leaf}<span>Your tasks, moods and artwork are saved only on this phone.</span></li>
+        <li>${I.leaf}<span>Photos you use for artwork never leave your phone.</span></li>
+        ${AI_URL ? `<li>${I.spark}<span>To suggest steps, the tasks you type are sent to Google's Gemini AI. Google may keep them. Leave out names and private details.</span></li>` : ""}
+      </ul>
     </section>
 
     <section class="card set-group">

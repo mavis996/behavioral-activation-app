@@ -27,7 +27,7 @@ Out of the box the app uses built-in example steps. To get real AI steps, set up
 
 There is no database. Tasks, artwork (including a photo turned into pixels), settings and today's log are saved in the browser's `localStorage` on that device only (`src/core/storage.js`). "Things you did today" and the care tiles start fresh each day. If storage is blocked, as in some private windows, the app still works but forgets everything on reload.
 
-The only thing that leaves the device is the task or step text sent to the AI function, and only if it's set up. Text that matches the crisis-word check goes to the support screen and is never sent.
+The only thing that leaves the device is the task or step text sent to the AI function, and only if it's set up. The app says so in two places: a note under the task box on the add screen, and a "Your privacy" section in Settings. Text that matches the crisis-word check goes to the support screen and is never sent.
 
 ## Crisis check
 
