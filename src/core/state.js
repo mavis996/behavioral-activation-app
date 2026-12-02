@@ -3,7 +3,7 @@
    core/storage.js then loads anything saved on this device on top.
    Loaded after the feature files because it uses splitTask() from them. */
 const S = {
-  view: "opening", opens: 0, openIdx: Math.floor(Math.random() * 3), openGift: 0, giftDay: null,
+  view: "opening", opens: 0, openIdx: Math.floor(Math.random() * 6), openGift: 0, giftDay: null,
   tasks: [{ id: uid++, title: "Drink some water", suggested: true, steps: splitTask("water"), history: [] }],
   doneLog: [], moods: [], pixels: 0, earned: [],
   art: { key: "garden", placed: new Set() },
