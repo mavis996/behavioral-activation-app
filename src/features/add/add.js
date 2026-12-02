@@ -9,6 +9,7 @@ V.add = () => `<div class="screen">
     <label for="taskIn" class="small muted">It can be really small.</label>
     <input id="taskIn" class="text-in" placeholder="Type here…" autocomplete="off">
     <button class="btn btn-primary" type="submit">Next${I.arrow.replace("<svg", '<svg width="22" height="22"')}</button>
+    ${AI_URL ? `<p class="ai-note">${I.spark}<span>An AI (Google Gemini) helps break this into steps, so what you type is sent to it. Leave out names and private details.</span></p>` : ""}
   </form>
   <p class="or">or say it</p>
   <button class="mic-big" data-go="voice" aria-label="Say it out loud">${I.mic}</button>
