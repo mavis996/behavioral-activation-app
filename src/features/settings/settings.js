@@ -41,7 +41,9 @@ V.settings = () => {
       <h2>Your privacy</h2>
       <ul class="privacy">
         <li>${I.leaf}<span>Your tasks, moods and artwork are saved only on this phone.</span></li>
-        <li>${I.leaf}<span>Photos you use for artwork never leave your phone.</span></li>
+        <li>${I.leaf}<span>${AI_URL
+          ? "Photos you use for artwork stay on your phone, unless you tap “Try an AI version”. That sends the photo to Google's Gemini."
+          : "Photos you use for artwork never leave your phone."}</span></li>
         ${AI_URL ? `<li>${I.spark}<span>To suggest steps, the tasks you type are sent to Google's Gemini AI. Google may keep them. Leave out names and private details.</span></li>` : ""}
       </ul>
     </section>
