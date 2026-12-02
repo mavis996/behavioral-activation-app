@@ -43,12 +43,8 @@ function drawThumbs() {
 SHEETS.newArt = () => `<div class="sheet-bg" data-act="closeSheet"><div class="sheet" role="dialog" aria-label="Start a new artwork" style="max-height:92%; overflow-y:auto">
     <h2>Start a new one</h2><p class="small muted">Your current picture stays in your collection, just as it is.</p>
     <p class="label">Use your own photo</p>
-    <div class="seg" style="grid-template-columns:repeat(2, 1fr)">
-      <button aria-pressed="${S.photoN === 12}" data-act="photoSize" data-n="12">Quicker<br><span class="small muted">12 × 12</span></button>
-      <button aria-pressed="${S.photoN === 16}" data-act="photoSize" data-n="16">More detail<br><span class="small muted">16 × 16</span></button>
-    </div>
     <button class="btn btn-earth" data-act="pickPhoto">Choose a photo</button>
-    <p class="photo-note">${I.leaf}<span>Your photo stays on this phone. It is never uploaded.</span></p>
+    <p class="photo-note">${I.leaf}<span>You'll see a preview first. Your photo stays on this phone${AI_URL ? " unless you choose an AI version" : ""}.</span></p>
     <p class="label">Or pick one of ours</p>
     <div class="stack">${Object.entries(PICTURES).map(([k, p]) => `<button class="btn btn-soft" data-act="startArt" data-k="${k}">${p.name}</button>`).join("")}</div>
     <button class="link" data-act="closeSheet">Not now</button></div></div>`;

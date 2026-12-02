@@ -13,3 +13,11 @@
 /* Own-photo note in the "Start a new one" sheet */
 .photo-note { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; color: var(--muted); }
 .photo-note svg { flex: none; width: 16px; height: 16px; margin-top: 2px; color: var(--leaf); }
+
+/* Photo preview: one picture, or the simple and AI versions side by side */
+.pv-grid { display: grid; aspect-ratio: 1; width: 100%; max-width: 100%; }
+.pv-grid span { border-radius: 3px; }
+.pv-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.pv-pair .pv-grid span { border-radius: 2px; }
+.pv-option { display: flex; flex-direction: column; gap: 10px; padding: 10px; border-radius: var(--r-md); background: var(--surface); border: 2px solid var(--line); font-size: 15px; font-weight: 500; text-align: center; }
+.pv-option[aria-pressed="true"] { border-color: var(--leaf); box-shadow: var(--shadow); }

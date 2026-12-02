@@ -6,13 +6,21 @@
        (add answer: "..." with what they meant, or sure: true, to always get steps)
      { mode: "smaller", task, steps: string[] } -> { groups: string[][] }   each step broken down further
      { mode: "alt",     task, step, steps }     -> { steps: [string] }      a gentler swap for one step
-   In every mode, if anything they wrote hints at suicide, self-harm or not wanting to go on,
+     { mode: "pixel",   image, mime }           -> { image, mime }          a photo redrawn as pixel art
+       (image is base64 without the "data:" prefix; only sent when the person taps "Try an AI version")
+   In every text mode, if anything they wrote hints at suicide, self-harm or not wanting to go on,
    the answer is { crisis: true } instead, and the app opens its support screen.
    Nothing is stored. */
 
 const KEY = Deno.env.get("GEMINI_API_KEY");
 const MODEL = Deno.env.get("GEMINI_MODEL") ?? "gemini-3.5-flash-lite";
 const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`;
+// Image model for "pixel". Set GEMINI_IMAGE_MODEL to use another one.
+const IMAGE_MODEL = Deno.env.get("GEMINI_IMAGE_MODEL") ?? "gemini-2.5-flash-image";
+const IMAGE_URL = `https://generativelanguage.googleapis.com/v1beta/models/${IMAGE_MODEL}:generateContent`;
+const PIXEL_PROMPT = `Redraw this photo as simple pixel art, as if drawn on a 16 by 16 grid: large square pixels, flat colors, a small palette, clear shapes.
+Keep the main subject centered and easy to recognize, and keep its real colors. Use a simple, plain background.
+Square image. No text, no border, no frame, no grid lines.`;
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -83,6 +91,23 @@ async function ask(prompt: string, schema: object) {
   return JSON.parse(text);
 }
 
+async function pixelArt(image: string, mime: string) {
+  const res = await fetch(IMAGE_URL, {
+    method: "POST",
+    headers: { "content-type": "application/json", "x-goog-api-key": KEY! },
+    body: JSON.stringify({
+      contents: [{ role: "user", parts: [{ inlineData: { mimeType: mime, data: image } }, { text: PIXEL_PROMPT }] }],
+      generationConfig: { responseModalities: ["IMAGE"], imageConfig: { aspectRatio: "1:1" } },
+    }),
+  });
+  if (!res.ok) throw new Error(`Gemini image ${res.status}: ${(await res.text()).slice(0, 300)}`);
+  const data = await res.json();
+  const parts: { inlineData?: { mimeType?: string; data?: string } }[] = data.candidates?.[0]?.content?.parts ?? [];
+  const out = parts.find(p => p.inlineData?.data)?.inlineData;
+  if (!out?.data) throw new Error(`Gemini gave no picture (${data.candidates?.[0]?.finishReason ?? data.promptFeedback?.blockReason ?? "no candidates"})`);
+  return { image: out.data, mime: out.mimeType ?? "image/png" };
+}
+
 Deno.serve(async req => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return json({ error: "Use POST" }, 405);
@@ -90,6 +115,18 @@ Deno.serve(async req => {
 
   let body: Record<string, unknown>;
   try { body = await req.json(); } catch { return json({ error: "Send JSON" }, 400); }
+
+  if (body.mode === "pixel") {
+    const image = typeof body.image === "string" ? body.image : "";
+    const mime = body.mime === "image/png" ? "image/png" : "image/jpeg";
+    if (!image || image.length > 2_000_000 || !/^[A-Za-z0-9+/]+=*$/.test(image)) return json({ error: "Send a small base64 image" }, 400);
+    try { return json(await pixelArt(image, mime)); }
+    catch (err) {
+      console.error(err);
+      return json({ error: "The AI couldn't make a picture. The app will use its own version." }, 502);
+    }
+  }
+
   const task = short(body.task, 200);
   if (!task) return json({ error: "Missing task" }, 400);
   const others = list(body.steps);
@@ -133,7 +170,7 @@ If the task is clear enough, set sure to true and fill steps. ${how}`, SPLIT);
       if (!steps.length) throw new Error("No alternative step");
       return json({ steps });
     }
-    return json({ error: "mode must be split, smaller or alt" }, 400);
+    return json({ error: "mode must be split, smaller, alt or pixel" }, 400);
   } catch (err) {
     console.error(err);
     return json({ error: "The AI didn't answer. The app will use its built-in steps." }, 502);

@@ -9,7 +9,7 @@ const S = {
   art: { key: "garden", placed: new Set() },
   collection: [{ key: "hills", placed: new Set([...Array(144).keys()]) }],
   settings: { basics: ["water", "food", "break", "face"], notif: true, times: ["Midday"], tone: "Gentle", tracking: false, contactName: "Sam", contactPhone: "(555) 012-3456" },
-  careDone: {}, photoN: 12, draft: null, openStep: null, editStep: null, last: null, afterStage: "mood", mood: null, sheet: null, voiceText: "", thinking: false,
+  careDone: {}, photoN: 12, photo: null, draft: null, openStep: null, editStep: null, last: null, afterStage: "mood", mood: null, sheet: null, voiceText: "", thinking: false,
   supportReason: null, justPlaced: new Set(), from: "home",
 };
 // Seed the current artwork from the ground up so it already looks alive.

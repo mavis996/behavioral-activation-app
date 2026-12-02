@@ -67,10 +67,10 @@ function smallerOf(step) {
 const AI_URL = "https://brpxozhxpcusuunydzsa.supabase.co/functions/v1/split-task";
 const MAX_DEPTH = 2; // how many times "Smaller!" can break an AI step down further
 
-async function askAI(body) {
+async function askAI(body, ms = 9000) {
   if (!AI_URL) return null;
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 9000);
+  const timer = setTimeout(() => ctrl.abort(), ms);
   try {
     const res = await fetch(AI_URL, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), signal: ctrl.signal });
     return res.ok ? await res.json() : null;

@@ -19,15 +19,15 @@ Out of the box the app uses built-in example steps. To get real AI steps, set up
 - When a task is too vague to break down (like "hydrate"), the AI says it isn't sure and asks what you mean, with a few guesses to tap, a box to say it your way, or "Just give me some steps"
 - A calm moment after each step, with an optional mood check
 - "Taking care of you" cards on Home for basics like water, food and a bathroom break: one tap counts, and you choose which cards show in Settings
-- A pixel-art gallery that only grows, including turning your own photo into a pixel picture (12×12 or 16×16) that fills in as you go. The photo is processed in the browser and never uploaded
+- A pixel-art gallery that only grows, including turning your own photo into a pixel picture (12×12 or 16×16) that fills in as you go. You see a preview first. The simple version is made in the browser; if the AI function is set up, you can also tap "Try an AI version" and pick whichever you like
 - Settings for notifications, private learning, a trusted contact, and "Start over" to clear saved data
 - A "Need help now?" support screen
 
 ## Where data lives
 
-There is no database. Tasks, artwork (including a photo turned into pixels), settings and today's log are saved in the browser's `localStorage` on that device only (`src/core/storage.js`). "Things you did today" and the care tiles start fresh each day. If storage is blocked, as in some private windows, the app still works but forgets everything on reload.
+There is no database. Tasks, artwork (for a photo, only its grid of colors; the photo itself is dropped after the preview), settings and today's log are saved in the browser's `localStorage` on that device only (`src/core/storage.js`). "Things you did today" and the care tiles start fresh each day. If storage is blocked, as in some private windows, the app still works but forgets everything on reload.
 
-The only thing that leaves the device is the task or step text sent to the AI function, and only if it's set up. The app says so in two places: a note under the task box on the add screen, and a "Your privacy" section in Settings. Text that matches the crisis-word check goes to the support screen and is never sent.
+Two things can leave the device, and only if the AI function is set up: task and step text, and a photo, only when someone taps "Try an AI version" on the photo preview. The photo is sent as a 768 × 768 square copy, which drops hidden details such as where it was taken. The app says so in two places: a note under the task box on the add screen, and a "Your privacy" section in Settings. Text that matches the crisis-word check goes to the support screen and is never sent.
 
 ## Crisis check
 
@@ -45,7 +45,7 @@ Neither layer is perfect, so the "Need help now?" button stays on every main scr
 Set it up in the Supabase dashboard, no CLI needed:
 
 1. Open a Supabase project. Reusing an old one is fine.
-2. **Edge Functions → Secrets**: add `GEMINI_API_KEY` with your Google AI Studio key. You can also add `GEMINI_MODEL` to try another model.
+2. **Edge Functions → Secrets**: add `GEMINI_API_KEY` with your Google AI Studio key. You can also add `GEMINI_MODEL` to try another model. For the photo "AI version", the function uses `gemini-2.5-flash-image`; set `GEMINI_IMAGE_MODEL` to use a different image model.
 3. **Edge Functions → Deploy a new function → Via editor**: name it `split-task`, paste in `supabase/functions/split-task/index.ts`, and deploy.
 4. In the function's **Details** settings, turn off **Verify JWT** (also called "Enforce JWT verification"), so the app can call it without a Supabase login.
 5. Copy the function URL (`https://<project-ref>.supabase.co/functions/v1/split-task`) into `AI_URL` at the bottom of `src/features/split/splitter.js`.
@@ -63,7 +63,7 @@ Check it from a terminal:
 curl -X POST https://<project-ref>.supabase.co/functions/v1/split-task -H 'content-type: application/json' -d '{"mode":"split","task":"go for a walk"}'
 ```
 
-Anyone who finds the function URL can call it and use up your Gemini quota. That's fine for a class prototype. On Google's free tier, prompts may be used to improve Google's models, so test with made-up tasks, not real personal ones. To remove the AI, delete the function and set `AI_URL` back to `""`.
+Anyone who finds the function URL can call it and use up your Gemini quota. That's fine for a class prototype. Image generation (the photo "AI version") usually costs money per picture and may not be included in the free tier, so check pricing in Google AI Studio before you turn it on. Test it with photos you'd be fine sharing, not photos of real people. On Google's free tier, prompts may be used to improve Google's models, so test with made-up tasks, not real personal ones. To remove the AI, delete the function and set `AI_URL` back to `""`.
 
 ## Project layout
 
