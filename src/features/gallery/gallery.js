@@ -3,16 +3,12 @@
    and the "Start a new one" sheet. Picture data is in pictures.js; own-photo import is in photo.js. */
 
 V.gallery = () => {
-  const a = S.art, k = artBlock(a), U = unitsPerSide(a);
+  const a = S.art, n = artN(a), U = unitsPerSide(a);
   const complete = isFinished(a);
-  // One button per pixel; a placed pixel shows its k × k cells of the picture.
-  const cells = [...Array(U * U).keys()].map(u => {
-    if (!unitPlaced(a, u)) return `<button class="px" data-act="px" data-u="${u}" aria-label="Empty spot"></button>`;
-    const ids = unitCells(a, u), pop = S.justPlaced.has(u) ? "pop" : "";
-    return k === 1
-      ? `<button class="px on ${pop}" data-act="px" data-u="${u}" style="background:${cellColor(a, ids[0])}" aria-label="${esc(pixelNote(a, ids[0]))}"></button>`
-      : `<button class="px on ${pop}" data-act="px" data-u="${u}" style="grid-template-columns:repeat(${k}, 1fr)" aria-label="${esc(pixelNote(a, ids[0]))}">${ids.map(i => `<span style="background:${cellColor(a, i)}"></span>`).join("")}</button>`;
-  }).join("");
+  // The picture is one canvas (placed cells only); one tappable square per pixel sits on top.
+  const cells = [...Array(U * U).keys()].map(u => unitPlaced(a, u)
+    ? `<button class="px on ${S.justPlaced.has(u) ? "pop" : ""}" data-act="px" data-u="${u}" aria-label="${esc(pixelNote(a, unitCells(a, u)[0]))}"></button>`
+    : `<button class="px" data-act="px" data-u="${u}" aria-label="Empty spot"></button>`).join("");
   S.justPlaced = new Set();
   const status = complete
     ? `<div class="helps"><p class="big">It's finished. It's yours to keep.</p><p class="small muted">Start a new one whenever you like.</p></div>`
@@ -23,7 +19,10 @@ V.gallery = () => {
   const all = [S.art, ...S.collection];
   return topbar() + `<div class="screen">
     ${titleBlock(a)}
-    <div class="canvas-wrap"><div class="pixels ${k > 1 ? "blocks" : ""}" style="grid-template-columns:repeat(${U}, 1fr); gap:${k > 1 ? 1 : U > 12 ? 2 : 3}px">${cells}</div></div>
+    <div class="canvas-wrap"><div class="art-board">
+      <canvas class="art-canvas" width="${n}" height="${n}" data-art aria-hidden="true"></canvas>
+      <div class="pixels" style="grid-template-columns:repeat(${U}, 1fr); gap:${U > 12 ? 2 : 3}px">${cells}</div>
+    </div></div>
     ${status}
     <section class="stack" style="gap:12px">
       <p class="label">Your collection</p>
@@ -53,15 +52,26 @@ document.addEventListener("submit", e => {
   S.renaming = false; toast("Renamed."); render();
 });
 
-/* Paints the collection thumbnails after the gallery renders (called from render()). */
-function drawThumbs() {
+/* Pictures are drawn on small canvases (one canvas pixel per cell) and scaled up crisply.
+   Screens add <canvas data-art>, <canvas data-thumb="i"> or, for a list of colors,
+   paintable(colors, n); render() then calls paintCanvases(). */
+const paintQueue = [];
+function paintable(colors, n, cls) {
+  paintQueue.push(colors);
+  return `<canvas class="${cls}" width="${n}" height="${n}" data-paint="${paintQueue.length - 1}" aria-hidden="true"></canvas>`;
+}
+function paintCanvases() {
   const all = [S.art, ...S.collection];
-  document.querySelectorAll("canvas[data-thumb]").forEach(c => {
-    const a = all[+c.dataset.thumb], ctx = c.getContext("2d");
-    const n = artN(a);
-    ctx.clearRect(0, 0, n, n);
-    a.placed.forEach(i => { ctx.fillStyle = cellColor(a, i); ctx.fillRect(i % n, Math.floor(i / n), 1, 1); });
+  document.querySelectorAll("canvas[data-art], canvas[data-thumb]").forEach(c => {
+    const a = c.hasAttribute("data-art") ? S.art : all[+c.dataset.thumb], n = artN(a), x = c.getContext("2d");
+    x.clearRect(0, 0, n, n);
+    a.placed.forEach(i => { x.fillStyle = cellColor(a, i); x.fillRect(i % n, Math.floor(i / n), 1, 1); });
   });
+  document.querySelectorAll("canvas[data-paint]").forEach(c => {
+    const colors = paintQueue[+c.dataset.paint], n = c.width, x = c.getContext("2d");
+    if (colors) colors.forEach((col, i) => { x.fillStyle = col; x.fillRect(i % n, Math.floor(i / n), 1, 1); });
+  });
+  paintQueue.length = 0;
 }
 
 SHEETS.newArt = () => `<div class="sheet-bg" data-act="closeSheet"><div class="sheet" role="dialog" aria-label="Start a new artwork" style="max-height:92%; overflow-y:auto">
