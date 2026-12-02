@@ -3,11 +3,15 @@
    and the "Start a new one" sheet. Picture data is in pictures.js; own-photo import is in photo.js. */
 
 V.gallery = () => {
-  const a = S.art, n = artN(a), total = n * n;
-  const complete = a.placed.size >= total;
-  const cells = [...Array(total).keys()].map(i => {
-    const on = a.placed.has(i);
-    return `<button class="px ${on ? "on" : ""} ${S.justPlaced.has(i) ? "pop" : ""}" data-act="px" data-i="${i}" ${on ? `style="background:${cellColor(a, i)}" aria-label="${esc(pixelNote(a, i))}"` : `aria-label="Empty spot"`}></button>`;
+  const a = S.art, k = artBlock(a), U = unitsPerSide(a);
+  const complete = isFinished(a);
+  // One button per pixel; a placed pixel shows its k × k cells of the picture.
+  const cells = [...Array(U * U).keys()].map(u => {
+    if (!unitPlaced(a, u)) return `<button class="px" data-act="px" data-u="${u}" aria-label="Empty spot"></button>`;
+    const ids = unitCells(a, u), pop = S.justPlaced.has(u) ? "pop" : "";
+    return k === 1
+      ? `<button class="px on ${pop}" data-act="px" data-u="${u}" style="background:${cellColor(a, ids[0])}" aria-label="${esc(pixelNote(a, ids[0]))}"></button>`
+      : `<button class="px on ${pop}" data-act="px" data-u="${u}" style="grid-template-columns:repeat(${k}, 1fr)" aria-label="${esc(pixelNote(a, ids[0]))}">${ids.map(i => `<span style="background:${cellColor(a, i)}"></span>`).join("")}</button>`;
   }).join("");
   S.justPlaced = new Set();
   const status = complete
@@ -19,11 +23,11 @@ V.gallery = () => {
   const all = [S.art, ...S.collection];
   return topbar() + `<div class="screen">
     ${titleBlock(a)}
-    <div class="canvas-wrap"><div class="pixels" style="grid-template-columns:repeat(${n}, 1fr); gap:${n > 12 ? 2 : 3}px">${cells}</div></div>
+    <div class="canvas-wrap"><div class="pixels ${k > 1 ? "blocks" : ""}" style="grid-template-columns:repeat(${U}, 1fr); gap:${k > 1 ? 1 : U > 12 ? 2 : 3}px">${cells}</div></div>
     ${status}
     <section class="stack" style="gap:12px">
       <p class="label">Your collection</p>
-      <div class="collection">${all.map((x, idx) => `<button class="thumb ${idx === 0 ? "current" : ""}" data-act="pick" data-idx="${idx}"><canvas width="${artN(x)}" height="${artN(x)}" data-thumb="${idx}"></canvas>${esc(artName(x))}<span>${idx === 0 ? "growing" : x.placed.size >= artN(x) ** 2 ? "finished" : "resting"}</span></button>`).join("")}</div>
+      <div class="collection">${all.map((x, idx) => `<button class="thumb ${idx === 0 ? "current" : ""}" data-act="pick" data-idx="${idx}"><canvas width="${artN(x)}" height="${artN(x)}" data-thumb="${idx}"></canvas>${esc(artName(x))}<span>${idx === 0 ? "growing" : isFinished(x) ? "finished" : "resting"}</span></button>`).join("")}</div>
       <button class="btn btn-soft" data-act="newArt">${I.plus.replace("<svg", '<svg width="20" height="20"')}Start a new one</button>
     </section>
   </div>`;
@@ -80,28 +84,30 @@ function pixelNote(a, i) {
   return `${note.text}, ${day} ${time}`;
 }
 
-function placePixel(i, quiet) {
+/* Place one pixel: a block of cells. Its note is kept on the block's first cell. */
+function placePixel(u, quiet) {
+  const cells = unitCells(S.art, u);
   const note = S.earned.shift(); // oldest earned pixel goes down first
-  if (note) (S.art.notes ||= {})[i] = note;
-  S.art.placed.add(i); S.pixels--; S.justPlaced.add(i);
-  if (S.art.placed.size >= artN(S.art) ** 2) toast("Your picture is finished.");
+  if (note) (S.art.notes ||= {})[cells[0]] = note;
+  cells.forEach(i => S.art.placed.add(i)); S.pixels--; S.justPlaced.add(u);
+  if (isFinished(S.art)) toast("Your picture is finished.");
   if (!quiet) render();
 }
 
 Object.assign(ACT, {
   px(e, el) {
-    const i = +el.dataset.i;
-    if (S.art.placed.has(i)) { toast(pixelNote(S.art, i)); return; }
+    const u = +el.dataset.u;
+    if (unitPlaced(S.art, u)) { toast(pixelNote(S.art, unitCells(S.art, u)[0])); return; }
     if (S.pixels <= 0) { toast("This spot is saved for a future pixel."); return; }
-    placePixel(i);
+    placePixel(u);
   },
   autoPlace() {
-    const n = artN(S.art), total = n * n;
+    const a = S.art, U = unitsPerSide(a), has = u => u >= 0 && u < U * U && unitPlaced(a, u);
     let k = S.pixels;
     while (k-- > 0) {
-      const empty = [...Array(total).keys()].filter(i => !S.art.placed.has(i));
+      const empty = [...Array(U * U).keys()].filter(u => !unitPlaced(a, u));
       if (!empty.length) break;
-      const near = empty.filter(i => [i - n, i + n, i % n ? i - 1 : -1, i % n < n - 1 ? i + 1 : -1].some(j => S.art.placed.has(j)));
+      const near = empty.filter(u => [u - U, u + U, u % U ? u - 1 : -1, u % U < U - 1 ? u + 1 : -1].some(has));
       const pool = near.length ? near : empty;
       placePixel(pool[Math.floor(Math.random() * pool.length)], true);
     }
@@ -116,5 +122,5 @@ Object.assign(ACT, {
     S.collection.unshift(S.art); S.art = chosen; render();
   },
   newArt() { S.sheet = "newArt"; render(); },
-  startArt(e, el) { S.collection.unshift(S.art); S.art = { key: el.dataset.k, placed: new Set() }; S.sheet = null; toast("A fresh canvas. No rush."); render(); },
+  startArt(e, el) { S.collection.unshift(S.art); S.art = { key: el.dataset.k, v: 2, placed: new Set() }; S.sheet = null; toast("A fresh canvas. No rush."); render(); },
 });
