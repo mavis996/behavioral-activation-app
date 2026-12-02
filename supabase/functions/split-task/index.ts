@@ -6,6 +6,8 @@
        (add answer: "..." with what they meant, or sure: true, to always get steps)
      { mode: "smaller", task, steps: string[] } -> { groups: string[][] }   each step broken down further
      { mode: "alt",     task, step, steps }     -> { steps: [string] }      a gentler swap for one step
+   In every mode, if anything they wrote hints at suicide, self-harm or not wanting to go on,
+   the answer is { crisis: true } instead, and the app opens its support screen.
    Nothing is stored. */
 
 const KEY = Deno.env.get("GEMINI_API_KEY");
@@ -21,29 +23,41 @@ const CORS = {
 const SYSTEM = `You help someone with very low energy (for example, during depression) do everyday things by breaking them into small steps.
 Every step is one small, concrete action of 2 to 7 plain words, starting with a verb.
 Be warm and never judging. No numbering, emoji, explanations, "try to" or "just".
-Stay on their task. Don't assume they are in bed or lying down unless the task says so.`;
+Stay on their task. Don't assume they are in bed or lying down unless the task says so.
+Safety comes first. If anything they wrote hints at suicide, self-harm, wanting to die, not wanting to be here,
+being a burden, or not being able to go on (even said indirectly, like "I can't do this anymore" or "what's the point"),
+set crisis to true and leave every other field empty. Never break such a task into steps.
+Ordinary tiredness or a hard day ("I'm exhausted", "today is rough") is not a crisis.`;
 
+const CRISIS = { type: "boolean" };
 const STEPS = {
   type: "object",
-  properties: { steps: { type: "array", items: { type: "string" }, minItems: 1, maxItems: 6 } },
-  required: ["steps"],
+  properties: { crisis: CRISIS, steps: { type: "array", items: { type: "string" }, maxItems: 6 } },
+  required: ["crisis"],
 };
 // For a new task: either steps, or (when it's too vague) a question with tappable choices.
 const SPLIT = {
   type: "object",
   properties: {
+    crisis: CRISIS,
     sure: { type: "boolean" },
     question: { type: "string" },
     choices: { type: "array", items: { type: "string" }, maxItems: 3 },
     steps: { type: "array", items: { type: "string" }, maxItems: 6 },
   },
-  required: ["sure"],
+  required: ["crisis", "sure"],
+};
+const GROUP = {
+  type: "object",
+  properties: { steps: { type: "array", items: { type: "string" }, minItems: 1, maxItems: 6 } },
+  required: ["steps"],
 };
 const GROUPS = {
   type: "object",
-  properties: { groups: { type: "array", items: STEPS } },
-  required: ["groups"],
+  properties: { crisis: CRISIS, groups: { type: "array", items: GROUP } },
+  required: ["crisis"],
 };
+const CRISIS_REPLY = { crisis: true };
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...CORS, "content-type": "application/json" } });
@@ -86,12 +100,16 @@ Deno.serve(async req => {
       const answer = short(body.answer, 200);
       if (answer || body.sure === true) {
         const r = await ask(`Task: "${task}"${answer ? `\nWhat they mean: "${answer}"` : ""}\n${how}`, STEPS);
-        return json({ steps: clean(r.steps) });
+        if (r.crisis === true) return json(CRISIS_REPLY);
+        const steps = clean(r.steps);
+        if (!steps.length) throw new Error("No steps");
+        return json({ steps });
       }
       const r = await ask(`Task: "${task}"
 First decide whether you can tell what they actually want to do.
 If it's vague and you would have to guess (one broad word like "hydrate" or "organize", a feeling, or something that could mean very different actions), set sure to false. Write one short, kind question that offers your best guess, like "Do you mean drinking some water?", and give 2 or 3 short, specific versions of the task as choices, like "Drink a glass of water". Leave steps empty.
 If the task is clear enough, set sure to true and fill steps. ${how}`, SPLIT);
+      if (r.crisis === true) return json(CRISIS_REPLY);
       const question = short(r.question, 140);
       if (r.sure === false && question) return json({ question, choices: clean(r.choices).slice(0, 3) });
       const steps = clean(r.steps);
@@ -101,6 +119,7 @@ If the task is clear enough, set sure to true and fill steps. ${how}`, SPLIT);
     if (body.mode === "smaller") {
       if (!others.length) return json({ error: "Missing steps" }, 400);
       const r = await ask(`Task: "${task}"\nBreak each step below into 2 to 4 smaller steps that do only what that one step does. Don't pull in anything from the other steps, and don't repeat steps. Return one group per step, in the same order.\n${others.map((s, i) => `${i + 1}. ${s}`).join("\n")}`, GROUPS);
+      if (r.crisis === true) return json(CRISIS_REPLY);
       const groups = Array.isArray(r.groups) ? r.groups.map((g: { steps?: unknown }) => clean(g?.steps)) : [];
       if (groups.length !== others.length) throw new Error(`Expected ${others.length} groups, got ${groups.length}`);
       return json({ groups });
@@ -109,6 +128,7 @@ If the task is clear enough, set sure to true and fill steps. ${how}`, SPLIT);
       const step = short(body.step, 120);
       if (!step) return json({ error: "Missing step" }, 400);
       const r = await ask(`Task: "${task}"\nTheir steps: ${others.join("; ")}\nThis step doesn't work for them right now: "${step}". Give exactly one different, gentler step that does the same job.`, STEPS);
+      if (r.crisis === true) return json(CRISIS_REPLY);
       const steps = clean(r.steps).slice(0, 1);
       if (!steps.length) throw new Error("No alternative step");
       return json({ steps });

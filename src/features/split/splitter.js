@@ -78,19 +78,23 @@ async function askAI(body) {
   finally { clearTimeout(timer); }
 }
 
-/* First steps for a new task: { steps }, or { question, choices } when the AI isn't sure what it means.
+/* First steps for a new task: { steps }, { question, choices } when the AI isn't sure what it means,
+   or { crisis: true } when the AI flags a crisis.
    opts: { answer } what they meant, or { sure: true } to always get steps. */
 async function splitTaskAI(title, opts = {}) {
   const r = await askAI({ mode: "split", task: title, ...opts });
+  if (r?.crisis) return { crisis: true };
   if (r?.question) return { question: r.question, choices: r.choices || [] };
   return { steps: r?.steps?.length ? r.steps.map(s => mk(s)) : splitTask(opts.answer || title) };
 }
 
-/* "Smaller!": break every open step down one level. Returns the new list, or null if nothing could shrink. */
+/* "Smaller!": break every open step down one level.
+   Returns the new list, null if nothing could shrink, or { crisis: true } if the AI flagged a crisis. */
 async function smallerSteps(title, steps) {
   const todo = steps.filter(s => !s.done && !s.atom && (s.depth || 0) < MAX_DEPTH);
   if (!todo.length) return null;
   const r = await askAI({ mode: "smaller", task: title, steps: todo.map(s => s.text) });
+  if (r?.crisis) return { crisis: true };
   const groups = r?.groups?.length === todo.length ? r.groups : null;
   let changed = false;
   const out = steps.flatMap(s => {
@@ -104,9 +108,10 @@ async function smallerSteps(title, steps) {
   return changed ? out : null;
 }
 
-/* "This doesn't fit": one gentler step in place of the given one. */
+/* "This doesn't fit": one gentler step in place of the given one, or { crisis: true }. */
 async function altFor(title, step, steps) {
   const r = await askAI({ mode: "alt", task: title, step: step.text, steps: steps.map(s => s.text) });
+  if (r?.crisis) return { crisis: true };
   if (r?.steps?.[0]) return { text: r.steps[0], atom: false };
   const alt = ALTS[step.text] || GENERIC_ALTS.find(g => g !== step.text);
   return { text: alt, atom: !SMALLER[alt] };

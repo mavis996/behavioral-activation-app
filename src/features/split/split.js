@@ -74,7 +74,7 @@ function findStep(id) { return S.draft.steps.find(s => s.id === +id); }
 function startDraft(title) {
   title = title.trim();
   if (!title) { toast("Type a little something, or tap an idea."); return; }
-  if (CRISIS.test(title)) { S.supportReason = "task"; S.from = "home"; go("support"); return; }
+  if (CRISIS.test(title)) { openCrisis(); return; }
   S.draft = { id: uid++, title: cap(title), steps: [], history: [], isNew: true };
   S.openStep = S.editStep = null;
   go("split");
@@ -89,6 +89,7 @@ function fillDraft(d, opts = {}) {
   // Wait at least a moment so the "thinking" shimmer doesn't just flash.
   Promise.all([splitTaskAI(d.title, opts), new Promise(r => setTimeout(r, 650))]).then(([r]) => {
     if (S.draft !== d) return; // they started something else meanwhile
+    if (r.crisis) { openCrisis(); return; }
     S.thinking = false;
     if (r.question) d.ask = r;
     else { d.steps = r.steps; r.steps.forEach(s => s.fresh = true); }
@@ -103,7 +104,7 @@ const aiTask = d => d.meant ? `${d.title} (${d.meant})` : d.title;
 function answerAsk(text) {
   text = text.trim();
   if (!text) { toast("Type a few words, or tap one of the ideas."); return; }
-  if (CRISIS.test(text)) { S.supportReason = "task"; S.from = "home"; go("support"); return; }
+  if (CRISIS.test(text)) { openCrisis(); return; }
   S.draft.meant = text;
   fillDraft(S.draft, { answer: text });
 }
@@ -111,7 +112,11 @@ const snapshot = steps => steps.map(s => ({ ...s }));
 
 function commitEdit() {
   const inp = document.querySelector("[data-edit]");
-  if (inp) { const s = findStep(inp.dataset.edit); const v = inp.value.trim(); if (v) { s.text = v; s.atom = false; } }
+  if (inp) {
+    const s = findStep(inp.dataset.edit), v = inp.value.trim();
+    if (CRISIS.test(v)) { S.editStep = null; openCrisis(); return; }
+    if (v) { s.text = v; s.atom = false; }
+  }
   S.editStep = null; render();
 }
 
@@ -144,8 +149,11 @@ Object.assign(ACT, {
     if (s.pending) return;
     s.pending = true; S.openStep = null; render();
     toast("Thanks, I'll adjust.");
-    Object.assign(s, await altFor(aiTask(d), s, d.steps), { fresh: true });
-    delete s.pending; render();
+    const alt = await altFor(aiTask(d), s, d.steps);
+    delete s.pending;
+    if (alt.crisis) { if (S.draft === d) openCrisis(); return; }
+    Object.assign(s, alt, { fresh: true });
+    render();
   },
   addStep() { if (S.thinking) return; const s = mk("New step"); S.draft.steps.push(s); S.editStep = s.id; render(); },
   async smaller() {
@@ -153,6 +161,7 @@ Object.assign(ACT, {
     const d = S.draft, before = snapshot(d.steps);
     S.openStep = S.editStep = null; S.thinking = true; render();
     const out = await smallerSteps(aiTask(d), d.steps);
+    if (out && out.crisis) { if (S.draft === d) openCrisis(); else S.thinking = false; return; }
     S.thinking = false;
     if (S.draft === d && out) { d.history.push(before); d.steps = out; }
     render();
