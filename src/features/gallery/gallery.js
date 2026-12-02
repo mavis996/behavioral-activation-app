@@ -43,7 +43,7 @@ function titleBlock(a) {
     </form>`;
   return `<div class="row split" style="align-items:flex-end; flex-wrap:nowrap">
       <div style="min-width:0"><span class="label">Growing now</span><h1 style="overflow-wrap:anywhere">${esc(artName(a))}</h1></div>
-      ${a.custom ? `<button class="link" data-act="rename" style="flex:none; padding:6px 0">Rename</button>` : ""}
+      ${a.custom ? `<div class="art-actions"><button class="link" data-act="rename">Rename</button><button class="link" data-act="deleteArt">Delete</button></div>` : ""}
     </div>`;
 }
 document.addEventListener("submit", e => {
@@ -73,6 +73,19 @@ function paintCanvases() {
   });
   paintQueue.length = 0;
 }
+
+/* Only uploaded photos can be deleted. Pixels already placed on it come back, ready for another picture. */
+const placedUnits = a => [...Array(unitsPerSide(a) ** 2).keys()].filter(u => unitPlaced(a, u));
+SHEETS.deleteArt = () => {
+  const a = S.art, back = placedUnits(a).length;
+  return `<div class="sheet-bg" data-act="closeSheet"><div class="sheet" role="dialog" aria-label="Delete this picture">
+    <h2>Delete this picture?</h2>
+    <p class="muted">“${esc(artName(a))}” will be removed from this phone. This can't be undone.</p>
+    ${back ? `<div class="px-count"><span class="dot"></span><span>The ${back} pixel${back === 1 ? "" : "s"} you placed come back to you, ready for another picture.</span></div>` : ""}
+    <button class="btn btn-earth" data-act="confirmDelete">Delete picture</button>
+    <button class="btn btn-soft" data-act="closeSheet">Keep it</button>
+  </div></div>`;
+};
 
 SHEETS.newArt = () => `<div class="sheet-bg" data-act="closeSheet"><div class="sheet" role="dialog" aria-label="Start a new artwork" style="max-height:92%; overflow-y:auto">
     <h2>Start a new one</h2><p class="small muted">Your current picture stays in your collection, just as it is.</p>
@@ -125,6 +138,19 @@ Object.assign(ACT, {
   },
   rename() { S.renaming = true; render(); const i = document.getElementById("renameIn"); if (i) { i.focus(); i.select(); } },
   renameCancel() { S.renaming = false; render(); },
+  deleteArt() { if (S.art.custom) { S.sheet = "deleteArt"; render(); } },
+  confirmDelete() {
+    const a = S.art;
+    if (!a.custom) return;
+    // Give back every placed pixel, with what it was for, ahead of newer ones.
+    const back = placedUnits(a).map(u => (a.notes && a.notes[unitCells(a, u)[0]]) || { text: "A pixel you placed before", at: Date.now() });
+    S.earned.unshift(...back.sort((x, y) => x.at - y.at));
+    S.pixels += back.length;
+    S.art = S.collection.shift() || { key: "garden", v: 2, placed: new Set() };
+    S.sheet = null; S.renaming = false;
+    toast(back.length ? `Deleted. Your ${back.length} pixel${back.length === 1 ? " is" : "s are"} ready to use.` : "Deleted.");
+    render();
+  },
   pick(e, el) {
     S.renaming = false;
     const idx = +el.dataset.idx; if (!idx) return;
