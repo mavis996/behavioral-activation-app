@@ -18,7 +18,7 @@ V.gallery = () => {
       : `<p class="muted small">Every small thing you do adds a little color here. It only ever grows.</p>`;
   const all = [S.art, ...S.collection];
   return topbar() + `<div class="screen">
-    <div><span class="label">Growing now</span><h1>${esc(artName(a))}</h1></div>
+    ${titleBlock(a)}
     <div class="canvas-wrap"><div class="pixels" style="grid-template-columns:repeat(${n}, 1fr); gap:${n > 12 ? 2 : 3}px">${cells}</div></div>
     ${status}
     <section class="stack" style="gap:12px">
@@ -28,6 +28,26 @@ V.gallery = () => {
     </section>
   </div>`;
 };
+
+/* "Growing now" + the picture's name. A photo artwork can be renamed here. */
+function titleBlock(a) {
+  if (a.custom && S.renaming) return `<form id="renameForm" class="stack" style="gap:8px">
+      <label class="field" for="renameIn">Name this picture
+        <input id="renameIn" value="${esc(a.custom.name)}" maxlength="${NAME_MAX}" autocomplete="off">
+      </label>
+      <div class="row"><button class="btn btn-primary" type="submit" style="flex:1; min-height:50px">Save</button>
+        <button class="btn btn-soft" type="button" data-act="renameCancel" style="flex:1; min-height:50px">Cancel</button></div>
+    </form>`;
+  return `<div class="row split" style="align-items:flex-end; flex-wrap:nowrap">
+      <div style="min-width:0"><span class="label">Growing now</span><h1 style="overflow-wrap:anywhere">${esc(artName(a))}</h1></div>
+      ${a.custom ? `<button class="link" data-act="rename" style="flex:none; padding:6px 0">Rename</button>` : ""}
+    </div>`;
+}
+document.addEventListener("submit", e => {
+  if (e.target.id !== "renameForm") return;
+  S.art.custom.name = cleanName(document.getElementById("renameIn").value);
+  S.renaming = false; toast("Renamed."); render();
+});
 
 /* Paints the collection thumbnails after the gallery renders (called from render()). */
 function drawThumbs() {
@@ -87,7 +107,10 @@ Object.assign(ACT, {
     }
     render();
   },
+  rename() { S.renaming = true; render(); const i = document.getElementById("renameIn"); if (i) { i.focus(); i.select(); } },
+  renameCancel() { S.renaming = false; render(); },
   pick(e, el) {
+    S.renaming = false;
     const idx = +el.dataset.idx; if (!idx) return;
     const [chosen] = S.collection.splice(idx - 1, 1);
     S.collection.unshift(S.art); S.art = chosen; render();
