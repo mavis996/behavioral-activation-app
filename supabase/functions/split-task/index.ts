@@ -18,7 +18,7 @@ const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/${MO
 // Image model for "pixel". Set GEMINI_IMAGE_MODEL to use another one.
 const IMAGE_MODEL = Deno.env.get("GEMINI_IMAGE_MODEL") ?? "gemini-2.5-flash-image";
 const IMAGE_URL = `https://generativelanguage.googleapis.com/v1beta/models/${IMAGE_MODEL}:generateContent`;
-const PIXEL_PROMPT = `Redraw this photo as simple pixel art, as if drawn on a 32 by 32 grid: large square pixels, flat colors, a small palette, clear shapes.
+const PIXEL_PROMPT = `Redraw this photo as simple pixel art, as if drawn on a 64 by 64 grid: large square pixels, flat colors, a small palette, clear shapes.
 Keep the main subject centered and easy to recognize, and keep its real colors. Use a simple, plain background.
 Square image. No text, no border, no frame, no grid lines.`;
 

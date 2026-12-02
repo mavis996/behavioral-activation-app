@@ -85,10 +85,9 @@ async function makeAIVersion() {
   if (S.photo === p && S.view === "photoPreview") render();
 }
 
-/* Photo sizes in cells. Each pixel uncovers a 2 × 2 block, so 24 × 24 takes 144 pixels and 32 × 32 takes 256. */
-const PHOTO_SIZES = [24, 32];
-const previewGrid = (colors, n) =>
-  `<div class="pv-grid" style="grid-template-columns:repeat(${n}, 1fr)">${colors.map(c => `<span style="background:${c}"></span>`).join("")}</div>`;
+/* Photo sizes in cells. Each pixel uncovers a 4 × 4 block, so 48 × 48 takes 144 pixels and 64 × 64 takes 256. */
+const PHOTO_SIZES = [48, 64], PHOTO_BLOCK = 4;
+const previewGrid = (colors, n) => paintable(colors, n, "pv-grid");
 
 V.photoPreview = () => {
   const p = S.photo;
@@ -115,8 +114,8 @@ V.photoPreview = () => {
     <div><span class="label">Preview</span><h1>Here's your picture</h1></div>
     ${pictures}
     <div class="seg" style="grid-template-columns:repeat(2, 1fr)">
-      <button aria-pressed="${n === 24}" data-act="photoSize" data-n="24">Quicker<br><span class="small muted">24 × 24</span></button>
-      <button aria-pressed="${n === 32}" data-act="photoSize" data-n="32">More detail<br><span class="small muted">32 × 32</span></button>
+      <button aria-pressed="${n === 48}" data-act="photoSize" data-n="48">Quicker<br><span class="small muted">48 × 48</span></button>
+      <button aria-pressed="${n === 64}" data-act="photoSize" data-n="64">More detail<br><span class="small muted">64 × 64</span></button>
     </div>
     ${ai}
     <label class="field" for="photoName">Name it, if you like
@@ -136,7 +135,7 @@ Object.assign(ACT, {
   photoStart() {
     const p = S.photo, n = p.n, kind = p.ai === "ready" ? p.pick : "local";
     S.collection.unshift(S.art);
-    S.art = { key: "custom", custom: { name: cleanName(p.name), n, block: BLOCK, colors: photoGrid(p, kind, n) }, placed: new Set() };
+    S.art = { key: "custom", custom: { name: cleanName(p.name), n, block: PHOTO_BLOCK, colors: photoGrid(p, kind, n) }, placed: new Set() };
     S.photo = null;
     toast("Your picture is ready. It fills in as you go.");
     go("gallery");

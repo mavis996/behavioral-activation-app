@@ -10,7 +10,7 @@ function render() {
   const main = ["home", "gallery", "settings"].includes(S.view);
   $nav.hidden = !main;
   $nav.querySelectorAll("button").forEach(b => b.dataset.go === S.view ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
-  if (S.view === "gallery") drawThumbs();
+  paintCanvases();
   if (S.editStep) { const e = document.getElementById("edit-" + S.editStep); if (e) { e.focus(); e.select(); } }
   if (S.view === "split" && S.draft) S.draft.steps.forEach(s => delete s.fresh);
   saveState();

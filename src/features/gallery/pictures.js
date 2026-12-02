@@ -10,7 +10,8 @@
 const PIC_N = 32, BLOCK = 2;
 
 const posterize = v => Math.min(255, Math.round(v / 12) * 12); // light posterize for a pixel-art feel
-const rgb = (d, i) => `rgb(${posterize(d[i])},${posterize(d[i + 1])},${posterize(d[i + 2])})`;
+const hex2 = v => posterize(v).toString(16).padStart(2, "0");
+const rgb = (d, i) => `#${hex2(d[i])}${hex2(d[i + 1])}${hex2(d[i + 2])}`;
 
 /* One flat color per cell. d is the image data of an (n·k) × (n·k) picture; each cell takes the
    most common color among its k × k samples. inset skips the cell's outer ring of samples,
@@ -18,7 +19,7 @@ const rgb = (d, i) => `rgb(${posterize(d[i])},${posterize(d[i + 1])},${posterize
 function modeGrid(d, n, k, inset = 0) {
   const size = n * k, colors = [];
   for (let cy = 0; cy < n; cy++) for (let cx = 0; cx < n; cx++) {
-    const count = new Map(); let best = "rgb(255,255,255)", top = 0;
+    const count = new Map(); let best = "#ffffff", top = 0;
     for (let y = cy * k + inset; y < cy * k + k - inset; y++) for (let x = cx * k + inset; x < cx * k + k - inset; x++) {
       const key = rgb(d, (y * size + x) * 4), c = (count.get(key) || 0) + 1;
       count.set(key, c);
