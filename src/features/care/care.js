@@ -30,7 +30,7 @@ Object.assign(ACT, {
     const b = BASICS.find(x => x.k === el.dataset.k);
     S.careDone[b.k] = (S.careDone[b.k] || 0) + 1;
     recordDone(b.did, b.tile);
-    S.last = { text: b.did + ".", kind: "care" };
+    S.last = { text: b.did, kind: "care" };
     S.afterStage = "art"; S.mood = null; go("after"); // no mood question for a care tile
   },
 });

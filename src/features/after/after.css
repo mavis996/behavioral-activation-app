@@ -1,6 +1,12 @@
-/* After a step: the calm moment and the mood check. */
-.after-hero { display: grid; place-items: center; }
-.after-hero svg { width: 120px; height: 120px; }
+/* After a step: small and quiet, with a check. */
+.step-mark { align-self: center; width: 72px; height: 72px; border-radius: 50%; background: var(--leaf-soft); color: var(--leaf); display: grid; place-items: center; }
+.step-mark svg { width: 34px; height: 34px; }
+.after-step h1 { font-size: 24px; }
+
+/* After a whole task: its own moment, on a soft leaf wash, with a flower in bloom. */
+.after-finish { background: linear-gradient(180deg, var(--leaf-soft) 0%, var(--bg) 45%); }
+.bloom { display: grid; place-items: center; padding-top: 8px; }
+.bloom svg { width: min(220px, 70%); height: auto; }
 .faces { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
 .face { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 2px; border-radius: var(--r-sm); }
 .face svg { width: 52px; height: 52px; }
