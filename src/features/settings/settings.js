@@ -4,10 +4,20 @@
 
 V.settings = () => {
   const st = S.settings;
+  // Built from before/after pairs of finished tasks. Only shows tasks where the feeling got lighter;
+  // never lists times it didn't.
   const helps = (() => {
-    const good = S.moods.filter(m => m.v >= 3 && m.text);
-    if (good.length) return `<p class="big">You felt a bit lighter after “${esc(lower1(good[good.length - 1].text))}”.</p><p class="small muted">From this session.</p>`;
-    return `<p class="big">You often felt a bit better after going outside.</p><p class="small muted">Example. This fills in as you use the app.</p>`;
+    const pairs = S.finished.filter(f => f.before != null && f.after != null);
+    const seen = new Set(), lifted = [];
+    [...pairs].reverse().filter(f => f.after > f.before).forEach(f => {
+      const key = f.title.toLowerCase();
+      if (!seen.has(key) && lifted.length < 3) { seen.add(key); lifted.push(f); }
+    });
+    if (lifted.length) return `<p class="big">These small things lifted your mood:</p>
+      <ul class="helps-list">${lifted.map(f => `<li><span>${esc(f.title)}</span><span class="small muted">${MOOD_LABELS[f.before]} → ${MOOD_LABELS[f.after]}</span></li>`).join("")}</ul>
+      <p class="small muted">From how you felt when you started and when you finished.</p>`;
+    if (pairs.length) return `<p class="big">Every small thing counts, even on days the feeling stays the same.</p>`;
+    return `<p class="big">You often felt a bit better after going outside.</p><p class="small muted">Example. This fills in when you rate how you feel at the start and end of a task.</p>`;
   })();
   return topbar() + `<div class="screen">
     <h1>Settings</h1>

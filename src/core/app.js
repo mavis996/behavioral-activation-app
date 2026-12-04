@@ -26,12 +26,13 @@ const topbar = (extra = "") => `<div class="topbar"><span class="brand"><svg wid
 
 /* Every finished step or care tile goes through here: it's logged for "Things you did today" and earns pixels.
    Each earned pixel remembers what it was for (S.earned), so a placed pixel can show its task later. */
-function recordDone(text, title) {
+function recordDone(text, title, task) {
   S.doneLog.push({ text, title });
-  earnPixels(3, text);
+  earnPixels(3, text, task);
 }
-function earnPixels(n, text) {
+/* task (optional) is the task id, so a placed pixel can later show how that task changed their mood. */
+function earnPixels(n, text, task) {
   S.pixels += n;
   const at = Date.now();
-  for (let k = 0; k < n; k++) S.earned.push({ text, at });
+  for (let k = 0; k < n; k++) S.earned.push(task ? { text, at, task } : { text, at });
 }

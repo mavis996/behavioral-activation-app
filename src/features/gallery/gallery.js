@@ -104,7 +104,9 @@ function pixelNote(a, i) {
   const old = Date.now() - note.at > 6 * 864e5;
   const day = d.toLocaleDateString(undefined, old ? { month: "short", day: "numeric" } : { weekday: "long" });
   const time = d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }).replace(/\s/g, "").toLowerCase();
-  return `${note.text}, ${day} ${time}`;
+  const pair = note.task && moodFor(note.task);
+  const change = pair ? `. ${pair.title}: ${MOOD_LABELS[pair.before]} before, ${MOOD_LABELS[pair.after]} after` : "";
+  return `${note.text}, ${day} ${time}${change}`;
 }
 
 /* Place one pixel: a block of cells. Its note is kept on the block's first cell. */
