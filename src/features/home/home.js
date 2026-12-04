@@ -34,7 +34,7 @@ function taskCard(t) {
         <span class="text">${esc(next.text)}</span>
       </div>
       ${isStarted(t)
-        ? `<button class="btn btn-primary" data-act="homeCheck" data-task="${t.id}" data-step="${next.id}">${I.check.replace("<svg", '<svg width="22" height="22"')}I did this</button>`
+        ? `<button class="btn btn-primary" data-act="homeCheck" data-task="${t.id}" data-step="${next.id}">${I.check.replace("<svg", '<svg width="22" height="22"')}I did this step</button>`
         : `<button class="btn btn-primary" data-act="start" data-task="${t.id}">Start</button>`}
       <div class="quiet-links">
         <button class="link" data-act="skip" data-task="${t.id}" data-step="${next.id}">Not this one</button>
@@ -80,7 +80,8 @@ Object.assign(ACT, {
     s.done = true; recordDone(s.text, t.title, t.id);
     if (t.steps.every(x => x.done)) { finishTask(t); return; }
     // One step: the calm moment and its pixels, no mood question.
-    S.last = { text: `Done: ${s.text}`, taskId: t.id, kind: "step" };
+    const next = t.steps.find(x => !x.done);
+    S.last = { text: s.text, next: next && next.text, taskId: t.id, kind: "step" };
     S.afterStage = "art"; S.mood = null; go("after");
   },
   skip(e, el) {
