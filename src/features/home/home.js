@@ -33,7 +33,9 @@ function taskCard(t) {
         <span class="label">Next small step</span>
         <span class="text">${esc(next.text)}</span>
       </div>
-      <button class="btn btn-primary" data-act="homeCheck" data-task="${t.id}" data-step="${next.id}">${I.check.replace("<svg", '<svg width="22" height="22"')}I did this</button>
+      ${isStarted(t)
+        ? `<button class="btn btn-primary" data-act="homeCheck" data-task="${t.id}" data-step="${next.id}">${I.check.replace("<svg", '<svg width="22" height="22"')}I did this</button>`
+        : `<button class="btn btn-primary" data-act="start" data-task="${t.id}">Start</button>`}
       <div class="quiet-links">
         <button class="link" data-act="skip" data-task="${t.id}" data-step="${next.id}">Not this one</button>
         <button class="link" data-act="open" data-task="${t.id}">See all steps</button>
@@ -55,14 +57,31 @@ SHEETS.how = () => `<div class="sheet-bg" data-act="closeSheet"><div class="shee
 
 function findTask(id) { return S.tasks.find(t => t.id === +id); }
 
+/* Tapping Start: an optional "before" mood. Closing the sheet leaves the task as it was. */
+SHEETS.startMood = () => `<div class="sheet-bg" data-act="closeSheet"><div class="sheet" role="dialog" aria-label="Before you start">
+    <h2>Before you start, how do you feel?</h2>
+    <p class="small muted">Only if you like. Later you can see how small things change how you feel.</p>
+    ${moodFaces("startMood", "How do you feel before you start?")}
+    <button class="link" data-act="startSkip">Skip</button>
+  </div></div>`;
+
 Object.assign(ACT, {
   how() { S.sheet = "how"; render(); },
+  start(e, el) { S.startTask = +el.dataset.task; S.sheet = "startMood"; render(); },
+  startMood(e, el) {
+    const t = findTask(S.startTask); if (!t) return;
+    startTask(t, +el.dataset.v);
+    S.sheet = null; toast("Thanks. Here's your first small step."); render();
+  },
+  startSkip() { const t = findTask(S.startTask); if (t) startTask(t); S.sheet = null; render(); },
   homeCheck(e, el) {
     const t = findTask(el.dataset.task), s = t.steps.find(x => x.id === +el.dataset.step);
-    s.done = true; recordDone(s.text, t.title);
-    const allDone = t.steps.every(x => x.done);
-    S.last = { text: allDone ? `“${t.title}”, all of it.` : `Done: ${s.text}` };
-    S.afterStage = "mood"; S.mood = null; go("after");
+    startTask(t);
+    s.done = true; recordDone(s.text, t.title, t.id);
+    if (t.steps.every(x => x.done)) { finishTask(t); return; }
+    // One step: the calm moment and its pixels, no mood question.
+    S.last = { text: `Done: ${s.text}`, taskId: t.id, kind: "step" };
+    S.afterStage = "art"; S.mood = null; go("after");
   },
   skip(e, el) {
     const t = findTask(el.dataset.task), i = t.steps.findIndex(x => x.id === +el.dataset.step);

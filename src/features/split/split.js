@@ -126,9 +126,15 @@ Object.assign(ACT, {
   splitBack() { S.draft && !S.draft.isNew ? go("home") : go("add"); },
   setAside() { S.tasks = S.tasks.filter(t => t !== S.draft); toast("Set aside. No problem."); go("home"); },
   splitCheck(e, el) {
-    const s = findStep(el.dataset.step);
+    const d = S.draft, s = findStep(el.dataset.step);
     s.done = !s.done;
-    if (s.done) { recordDone(s.text, S.draft.title); toast("That counts. 3 pixels for your artwork."); }
+    if (s.done) {
+      startTask(d);
+      recordDone(s.text, d.title, d.id);
+      // A saved task whose last step just got checked: finish it (with the "after" mood).
+      if (!d.isNew && d.steps.every(x => x.done)) { finishTask(d); return; }
+      toast("That counts. 3 pixels for your artwork.");
+    }
     else {
       const k = S.doneLog.map(d => d.text).lastIndexOf(s.text);
       if (k > -1) S.doneLog.splice(k, 1);
@@ -171,6 +177,7 @@ Object.assign(ACT, {
   save() {
     if (S.thinking || S.draft.ask) return;
     const d = S.draft; d.isNew = false; S.tasks.push(d); S.draft = null;
+    if (d.steps.length && d.steps.every(x => x.done)) { finishTask(d); return; } // all checked while planning
     toast("Saved to today."); go("home");
   },
 });

@@ -37,6 +37,8 @@
 
 /* Soft callout (finished artwork, "What helps you") */
 .helps { background: var(--leaf-soft); border-radius: var(--r-md); padding: 18px; display: flex; flex-direction: column; gap: 6px; }
+.helps-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.helps-list li { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .helps .big { font-family: var(--display); font-size: 19px; line-height: 1.3; }
 
 /* Pixel counter (after a step, gallery) */

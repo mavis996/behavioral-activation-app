@@ -17,7 +17,7 @@ Out of the box the app uses built-in example steps. To get real AI steps, set up
 - Add a task by typing or with a simulated voice screen
 - Split screen: break a task into steps, tap "Smaller!" to break them down further, "Bigger" to go back
 - When a task is too vague to break down (like "hydrate"), the AI says it isn't sure and asks what you mean, with a few guesses to tap, a box to say it your way, or "Just give me some steps"
-- A calm moment after each step, with an optional mood check
+- A calm moment after each step. Mood is asked only twice per task, both optional: when you tap Start, and when you finish the last step. The before/after pair is kept with the task, shown after finishing, in the note when you tap a pixel, and in "What helps you" (which only lists tasks that lifted your mood)
 - "Taking care of you" cards on Home for basics like water, food and a bathroom break: one tap counts, and you choose which cards show in Settings
 - A pixel-art gallery that only grows, including turning your own photo into a pixel picture (48×48 or 64×64) that fills in as you go. The built-in pictures are 32×32. Each pixel you earn uncovers a block (4×4 for photos, 2×2 for built-ins), so a picture takes 144 or 256 pixels to finish, about the same pace as the old 12×12 and 16×16 ones. You see a preview first. The simple version is made in the browser; if the AI function is set up, you can also tap "Try an AI version" and pick whichever you like. You can name the picture on the preview, and rename or delete it later from the Gallery. Deleting a photo picture gives back the pixels placed on it
 - Settings for notifications, private learning, a trusted contact, and "Start over" to clear saved data
