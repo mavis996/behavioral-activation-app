@@ -37,7 +37,7 @@ function taskCard(t) {
         ? `<button class="btn btn-primary" data-act="homeCheck" data-task="${t.id}" data-step="${next.id}">${I.check.replace("<svg", '<svg width="22" height="22"')}I did this step</button>`
         : `<button class="btn btn-primary" data-act="start" data-task="${t.id}">Start</button>`}
       <div class="quiet-links">
-        <button class="link" data-act="skip" data-task="${t.id}" data-step="${next.id}">Not this one</button>
+        ${t.steps.filter(x => !x.done).length > 1 ? `<button class="link" data-act="skip" data-task="${t.id}" data-step="${next.id}">Show me a different step</button>` : "<span></span>"}
         <button class="link" data-act="open" data-task="${t.id}">See all steps</button>
       </div>`
     : `<div class="next-step"><span class="text">You did this today.</span><span class="muted small">That's enough. Really.</span></div>
