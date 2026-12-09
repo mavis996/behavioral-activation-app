@@ -3,20 +3,24 @@
    the "Things you did today" list, and the "How this app works" sheet.
    The "Taking care of you" tiles live in features/care. */
 
-/* Until someone finishes their first task there is no artwork anywhere: no Gallery tab
-   (core/render.js), no pixel counts or artwork mentions. Everything else on Home shows from the start.
-   Finishing the first task introduces Gallery with a short sheet (features/after). */
+/* Until someone finishes their first task, Home shows only their own tasks (or the big plus):
+   no daily suggestion, no care pills, no "done today" line, no "?" button, and no artwork anywhere
+   (no Gallery tab, pixel counts or artwork mentions). They also skip the opening screen (core/main.js).
+   Finishing the first task introduces Gallery with a short sheet (features/after),
+   and the care pills with a one-time tip (features/care). */
 const isLearning = () => !S.finished.length;
 
 V.home = () => {
-  refreshSuggestion();
+  const learning = isLearning();
+  if (!learning) refreshSuggestion();
   const tasks = S.tasks;
+  const care = learning ? "" : careSection();
   // What they did today: one quiet line near the top that opens the full list. Never shown at zero.
   const n = S.doneLog.length;
-  const doneLine = n ? `<button class="done-line" data-act="doneList">${I.leaf}<span>${n} small thing${n === 1 ? "" : "s"} done today</span><span class="chev" aria-hidden="true">›</span></button>` : "";
+  const doneLine = n && !learning ? `<button class="done-line" data-act="doneList">${I.leaf}<span>${n} small thing${n === 1 ? "" : "s"} done today</span><span class="chev" aria-hidden="true">›</span></button>` : "";
   let body;
   if (!tasks.length) {
-    body = `${doneLine}${careSection()}<div class="empty">
+    body = `${doneLine}${care}<div class="empty">
       <h1>Nothing here yet.</h1>
       <p class="muted">Want to add one small thing?</p>
       <button class="plus-big" data-go="add" aria-label="Add one small thing">${I.plus}</button>
@@ -28,11 +32,11 @@ V.home = () => {
       : open.some(isStarted) ? "Do the next small step below, or add your own."
       : "Start with the small thing below, or add your own.";
     body = `<div class="stack" style="gap:6px"><h1>Today's small things</h1>${guide ? `<p class="muted guide">${guide}</p>` : ""}${doneLine}</div>
-    ${careSection()}
+    ${care}
     <div class="stack" style="gap:16px">${orderedTasks().map(taskCard).join("")}</div>
     <button class="btn btn-soft" data-go="add">${I.plus.replace("<svg", '<svg width="20" height="20"')}Add one small thing</button>`;
   }
-  return topbar(`<button class="icon-btn" data-act="how" aria-label="How ${APP_NAME} works">?</button>`) +
+  return topbar(learning ? "" : `<button class="icon-btn" data-act="how" aria-label="How ${APP_NAME} works">?</button>`) +
     `<div class="screen">${body}</div>`;
 };
 
@@ -65,11 +69,14 @@ function taskCard(t) {
         <span class="next-step-body"><span class="text">Resting until tomorrow.</span><span class="muted small">You skipped the rest for today. That's okay.</span></span>
         <button class="link" data-act="unskip" data-task="${t.id}">Bring it back</button>
       </div>`
-    : `<div class="next-step"><span class="text">You did this today.</span><span class="muted small">That's enough. Really.</span></div>
-       <button class="link" data-act="open" data-task="${t.id}" style="align-self:flex-start; padding-left:0">See the steps</button>`;
-  return `<article class="card">
-    ${t.suggested ? `<span class="label">${t.why ? "Something that helped you before" : "A gentle suggestion"}</span>` : ""}
-    <button class="task-title" data-act="open" data-task="${t.id}">${esc(t.title)}</button>
+    : `<button class="next-step next-step-link done-box" data-act="open" data-task="${t.id}" aria-label="You did this today. That's enough. Really. See the steps">
+        <span class="next-step-body"><span class="text">You did this today.</span><span class="muted small">That's enough. Really.</span></span>
+        <span class="chev">${I.chevron}</span>
+      </button>`;
+  const title = `<button class="task-title" data-act="open" data-task="${t.id}">${esc(t.title)}</button>`;
+  return `<article class="card${next || resting ? "" : " card-done"}">
+    ${t.suggested ? `<span class="label">Something that helped you before</span>` : ""}
+    ${next || resting ? title : `<div class="task-title-row">${title}<span class="done-check" aria-label="Done">${I.check}</span></div>`}
     ${t.suggested && t.why ? `<p class="small muted">${esc(t.why)}</p>` : ""}
     ${t.suggested && !isStarted(t) ? `<button class="link suggest-other" data-act="suggestOther">Suggest something else</button>` : ""}
     ${doneCount && next ? `<p class="small muted">${I.leaf.replace("<svg", '<svg width="14" height="14" style="vertical-align:-2px;color:var(--leaf)"')} ${doneCount === 1 ? "One step done already." : doneCount + " steps done already."}</p>` : ""}
@@ -122,6 +129,7 @@ Object.assign(ACT, {
   start(e, el) { S.tips.start = true; S.startTask = +el.dataset.task; S.startPick = null; S.moodWords = []; S.sheet = "startMood"; render(); },
   tipDone() { S.tips.start = true; render(); },
   doneList() { S.sheet = "doneList"; render(); },
+  careTipDone() { S.tips.care = true; render(); },
   startMood(e, el) { S.startPick = +el.dataset.v; render(); }, // then optional words, then Start
   startDone() {
     const t = findTask(S.startTask); if (!t) return;
