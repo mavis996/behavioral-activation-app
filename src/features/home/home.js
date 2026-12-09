@@ -26,7 +26,7 @@ V.home = () => {
       <p class="label">Things you did today</p>
       <ul class="done-list">${S.doneLog.map(d => `<li>${I.leaf}<span>${esc(d.text)}</span></li>`).join("")}</ul>
     </section>` : "";
-  return topbar(`<button class="icon-btn" data-act="how" aria-label="How this app works">?</button>`) +
+  return topbar(`<button class="icon-btn" data-act="how" aria-label="How ${APP_NAME} works">?</button>`) +
     `<div class="screen">${body}${careSection()}${done}</div>`;
 };
 
@@ -55,8 +55,8 @@ function taskCard(t) {
   </article>`;
 }
 
-SHEETS.how = () => `<div class="sheet-bg" data-act="closeSheet"><div class="sheet" role="dialog" aria-label="How this app works">
-    <h2>How this app works</h2>
+SHEETS.how = () => `<div class="sheet-bg" data-act="closeSheet"><div class="sheet" role="dialog" aria-label="How ${APP_NAME} works">
+    <h2>How ${APP_NAME} works</h2>
     <ul class="how"><li><span>1</span>Pick one small thing you'd like to do.</li><li><span>2</span>We break it into tiny steps. Make them smaller anytime.</li><li><span>3</span>Do one step if you want. That counts.</li></ul>
     <button class="btn btn-primary" data-act="closeSheet">Okay</button></div></div>`;
 

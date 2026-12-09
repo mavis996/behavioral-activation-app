@@ -3,7 +3,9 @@
 
 /* Top bar */
 .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px 4px; }
-.brand { display: inline-flex; color: var(--leaf); }
+.brand { display: inline-flex; align-items: center; gap: 6px; color: var(--leaf); min-width: 0; }
+.brand-name { font-family: var(--display); font-size: 18px; white-space: nowrap; }
+@media (max-width: 359px) { .brand-name { display: none; } } /* very narrow phones: keep room for the help buttons */
 .topbar .right { display: flex; gap: 8px; align-items: center; }
 .help-pill { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; background: var(--sand); color: var(--ink); font-size: 14px; font-weight: 500; }
 .help-pill svg { width: 16px; height: 16px; color: var(--clay); }

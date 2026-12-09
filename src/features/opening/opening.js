@@ -30,7 +30,7 @@ V.opening = () => {
     ? `<div class="px-count"><span class="dot"></span><span>Here are <b>${n}</b> pixels for your artwork.</span></div>`
     : `<p class="muted">Today's opening pixels are already in your artwork.</p>`;
   return `<div class="opening fade-in">
-    <div><p class="welcome">${S.opens > 0 ? "Welcome back." : "Hi there."}</p></div>
+    <div><p class="welcome">${S.opens > 0 ? "Welcome back." : `Welcome to ${APP_NAME}.`}</p></div>
     <div class="art" aria-hidden="true">${SCENES[S.openIdx % SCENES.length]}</div>
     <div class="stack" style="gap:16px">
       <p class="msg">${esc(OPENINGS[S.openIdx % OPENINGS.length])}</p>

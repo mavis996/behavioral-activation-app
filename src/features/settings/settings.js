@@ -41,7 +41,7 @@ V.settings = () => {
 
     <section class="card set-group">
       <h2>Learning</h2>
-      <div class="toggle-row"><div><p>Let the app learn from your tasks and mood to make better suggestions?</p></div>
+      <div class="toggle-row"><div><p>Let ${APP_NAME} learn from your tasks and mood to make better suggestions?</p></div>
         <button class="switch" role="switch" aria-checked="${st.tracking}" aria-label="Learning from tasks and mood" data-act="toggle" data-k="tracking"></button></div>
       <p class="small muted">It looks at when you did things and how you felt, to show what helps. This stays on your phone.</p>
       ${st.tracking ? `<div class="helps fade-in"><span class="label">What helps you</span>${helps}</div>` : ""}
