@@ -71,14 +71,15 @@ function stepRow(s) {
 function findStep(id) { return S.draft.steps.find(s => s.id === +id); }
 
 /* Start a new task from typed text, an idea chip or the voice screen. */
-function startDraft(title) {
+/* opts is passed on to fillDraft, e.g. { sure: true } to always get steps. */
+function startDraft(title, opts) {
   title = title.trim();
   if (!title) { toast("Type a little something, or tap an idea."); return; }
   if (CRISIS.test(title)) { openCrisis(); return; }
   S.draft = { id: uid++, title: cap(title), steps: [], history: [], isNew: true };
   S.openStep = S.editStep = null;
   go("split");
-  fillDraft(S.draft);
+  fillDraft(S.draft, opts);
 }
 const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
 
