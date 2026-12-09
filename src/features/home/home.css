@@ -15,6 +15,9 @@
 .done-check svg { width: 16px; height: 16px; }
 .done-box { padding: 10px 16px; }
 .done-box .text { font-size: 16px; }
+/* Every step left was skipped today: the task rests until tomorrow */
+.rest-box { align-items: flex-start; }
+.rest-box .link { align-self: flex-start; font-size: 14px; padding: 4px 0 0; }
 .guide { font-size: 16px; }
 
 /* First-visit hint above Start, with a little arrow pointing down at it */
