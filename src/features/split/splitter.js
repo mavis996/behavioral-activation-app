@@ -78,13 +78,15 @@ async function askAI(body, ms = 9000) {
   finally { clearTimeout(timer); }
 }
 
-/* First steps for a new task: { steps }, { question, choices } when the AI isn't sure what it means,
+/* First steps for a new task: { steps }; { question, choices } when the AI isn't sure what it means (vague);
+   { questions: [{ question, choices }] } when it's a big project and the AI wants a few details;
    or { crisis: true } when the AI flags a crisis.
-   opts: { answer } what they meant, or { sure: true } to always get steps. */
+   opts: { answer } what they meant, { sure: true } to always get steps, { big: true } for a big project. */
 async function splitTaskAI(title, opts = {}) {
   const r = await askAI({ mode: "split", task: title, ...opts });
   if (r?.crisis) return { crisis: true };
   if (r?.question) return { question: r.question, choices: r.choices || [] };
+  if (r?.questions?.length) return { questions: r.questions.map(q => ({ question: q.question, choices: q.choices || [] })) };
   return { steps: r?.steps?.length ? r.steps.map(s => mk(s)) : splitTask(opts.answer || title) };
 }
 

@@ -16,7 +16,8 @@ Out of the box the app uses built-in example steps. To get real AI steps, set up
 - Home with "Today's small things", one line of guidance under the title, and the next small step. Tasks you add yourself come first (newest on top), then the app's suggestion, then anything finished today. The first time someone opens the app, a small hint points at the Start button on the first task
 - Add a task by typing or with a simulated voice screen
 - Split screen: break a task into steps, tap "Smaller!" to break them down further, "Bigger" to go back
-- When a task is too vague to break down (like "hydrate"), the AI says it isn't sure and asks what you mean, with a few guesses to tap, a box to say it your way, or "Just give me some steps"
+- When a task is too vague to break down (like "eat" or "hydrate"), the AI says it isn't sure and asks what you mean, with a few guesses to tap, a box to say it your way, or "Just give me some steps"
+- When a task is clear but big (like "make a game" or "write an essay"), the AI doesn't question it. It asks 2–3 quick, optional follow-up questions about the details (what the assignment is, how far along you are), then gives first steps that get you started on the next small piece
 - A calm moment after each step. Mood is asked only twice per task, both optional: when you tap Start, and when you finish the last step. The before/after pair is kept with the task, shown after finishing, in the note when you tap a pixel, and in "What helps you" (which only lists tasks that lifted your mood)
 - "Taking care of you" cards on Home for basics like water, food and a bathroom break: one tap counts, and you choose which cards show in Settings
 - A pixel-art gallery that only grows, including turning your own photo into a pixel picture (48×48 or 64×64) that fills in as you go. The built-in pictures are 32×32. Each pixel you earn uncovers a block (4×4 for photos, 2×2 for built-ins), so a picture takes 144 or 256 pixels to finish, about the same pace as the old 12×12 and 16×16 ones. You see a preview first. The simple version is made in the browser; if the AI function is set up, you can also tap "Try an AI version" and pick whichever you like. You can name the picture on the preview, and rename or delete it later from the Gallery. Deleting a photo picture gives back the pixels placed on it
@@ -40,7 +41,7 @@ Neither layer is perfect, so the "Need help now?" button stays on every main scr
 
 ## AI steps (optional): Supabase + Gemini
 
-`supabase/functions/split-task/index.ts` is a Supabase Edge Function. It keeps the Gemini API key as a Supabase secret and asks Gemini (`gemini-3.5-flash-lite` by default) for steps. It handles three requests: first steps for a new task (or a clarifying question if the task is too vague), "Smaller!", and "This doesn't fit". If the function is missing, slow (over 9 seconds) or returns an error, the app quietly uses the built-in steps.
+`supabase/functions/split-task/index.ts` is a Supabase Edge Function. It keeps the Gemini API key as a Supabase secret and asks Gemini (`gemini-3.5-flash-lite` by default) for steps. It handles three requests: first steps for a new task (or a clarifying question if the task is vague, or a few follow-up questions if it's a big project), "Smaller!", and "This doesn't fit". If the function is missing, slow (over 9 seconds) or returns an error, the app quietly uses the built-in steps.
 
 Set it up in the Supabase dashboard, no CLI needed:
 

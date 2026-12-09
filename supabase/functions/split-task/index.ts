@@ -2,8 +2,11 @@
    Breaks a task into tiny steps with Gemini. The Gemini key lives here as a Supabase secret
    (GEMINI_API_KEY), never in the app. The app sends one of:
      { mode: "split",   task }                 -> { steps: string[] }      first steps for a new task,
-                                                 or { question, choices }  if the task is too vague
-       (add answer: "..." with what they meant, or sure: true, to always get steps)
+                                                 or { question, choices }  if it's vague (what do they mean?)
+                                                 or { questions: [{ question, choices }] }
+                                                                            if it's a big project (what are the details?)
+       (add answer: "..." with what they meant, or sure: true, to always get steps;
+        add big: true when it's a big project, so the steps only get them started)
      { mode: "smaller", task, steps: string[] } -> { groups: string[][] }   each step broken down further
      { mode: "alt",     task, step, steps }     -> { steps: [string] }      a gentler swap for one step
      { mode: "pixel",   image, mime }           -> { image, mime }          a photo redrawn as pixel art
@@ -43,17 +46,26 @@ const STEPS = {
   properties: { crisis: CRISIS, steps: { type: "array", items: { type: "string" }, maxItems: 6 } },
   required: ["crisis"],
 };
-// For a new task: either steps, or (when it's too vague) a question with tappable choices.
+// For a new task: steps (clear), one question with guesses (vague), or a few follow-up questions (big).
+const QUESTION = {
+  type: "object",
+  properties: {
+    question: { type: "string" },
+    choices: { type: "array", items: { type: "string" }, maxItems: 4 },
+  },
+  required: ["question", "choices"],
+};
 const SPLIT = {
   type: "object",
   properties: {
     crisis: CRISIS,
-    sure: { type: "boolean" },
+    kind: { type: "string", enum: ["clear", "vague", "big"] },
     question: { type: "string" },
     choices: { type: "array", items: { type: "string" }, maxItems: 3 },
+    questions: { type: "array", items: QUESTION, maxItems: 3 },
     steps: { type: "array", items: { type: "string" }, maxItems: 6 },
   },
-  required: ["crisis", "sure"],
+  required: ["crisis", "kind"],
 };
 const GROUP = {
   type: "object",
@@ -127,28 +139,39 @@ Deno.serve(async req => {
     }
   }
 
-  const task = short(body.task, 200);
+  const task = short(body.task, 400);
   if (!task) return json({ error: "Missing task" }, 400);
   const others = list(body.steps);
 
   try {
     if (body.mode === "split") {
       const how = `Give 3 to 5 steps that take them from where they are now all the way through the task. The last step is the moment it's done (for example, "Take a sip of water"). Spend most steps on the task itself, not on getting up or moving around.`;
-      const answer = short(body.answer, 200);
+      const howBig = `This is a big project that won't get done in one go, so don't try to cover all of it. Give 3 to 5 steps that get them started on the very next small piece, fitted to what they told you. The last step is a small win they can finish today (for example, "Write one sentence of the intro").`;
+      const answer = short(body.answer, 300);
       if (answer || body.sure === true) {
-        const r = await ask(`Task: "${task}"${answer ? `\nWhat they mean: "${answer}"` : ""}\n${how}`, STEPS);
+        const r = await ask(`Task: "${task}"${answer ? `\nWhat they told you: "${answer}"` : ""}\n${body.big === true ? howBig : how}`, STEPS);
         if (r.crisis === true) return json(CRISIS_REPLY);
         const steps = clean(r.steps);
         if (!steps.length) throw new Error("No steps");
         return json({ steps });
       }
       const r = await ask(`Task: "${task}"
-First decide whether you can tell what they actually want to do.
-If it's vague and you would have to guess (one broad word like "hydrate" or "organize", a feeling, or something that could mean very different actions), set sure to false. Write one short, kind question that offers your best guess, like "Do you mean drinking some water?", and give 2 or 3 short, specific versions of the task as choices, like "Drink a glass of water". Leave steps empty.
-If the task is clear enough, set sure to true and fill steps. ${how}`, SPLIT);
+First decide which kind of task this is, and set kind:
+- "vague": you can't tell what they actually want to do and would have to guess (one broad word like "eat", "hydrate" or "organize", a feeling, or something that could mean very different actions). Write one short, kind question that offers your best guess, like "Do you mean drinking some water?", and give 2 or 3 short, specific versions of the task as choices, like "Drink a glass of water". Leave questions and steps empty.
+- "big": you know what they mean, but it's a large project that takes many sittings (like "make a game", "write an essay", "plan a trip" or "apply for jobs"), and good first steps depend on details you don't know. Don't ask what they mean. Ask 2 or 3 short, friendly follow-up questions about the details that would change where to start (for "write an essay": what the assignment is about, how long it needs to be, how far along they are). Give each question 2 to 4 short, likely answers as choices. Leave question, choices and steps empty.
+- "clear": you can tell what to do. Everyday things are clear even when they feel hard or take a while, like "do the dishes", "shower" or "clean my room". Fill steps. ${how}`, SPLIT);
       if (r.crisis === true) return json(CRISIS_REPLY);
-      const question = short(r.question, 140);
-      if (r.sure === false && question) return json({ question, choices: clean(r.choices).slice(0, 3) });
+      if (r.kind === "vague") {
+        const question = short(r.question, 140);
+        if (question) return json({ question, choices: clean(r.choices).slice(0, 3) });
+      }
+      if (r.kind === "big") {
+        const questions = (Array.isArray(r.questions) ? r.questions : [])
+          .map((q: { question?: unknown; choices?: unknown }) => ({ question: short(q?.question, 120), choices: clean(q?.choices).slice(0, 4) }))
+          .filter((q: { question: string }) => q.question)
+          .slice(0, 3);
+        if (questions.length) return json({ questions });
+      }
       const steps = clean(r.steps);
       if (!steps.length) throw new Error("No steps and no question");
       return json({ steps });
