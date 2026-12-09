@@ -9,13 +9,13 @@ V.add = () => `<div class="screen">
     <label for="taskIn" class="small muted">It can be really small.</label>
     <input id="taskIn" class="text-in" placeholder="Type here…" autocomplete="off">
     <button class="btn btn-primary" type="submit">Next${I.arrow.replace("<svg", '<svg width="22" height="22"')}</button>
-    ${AI_URL ? `<p class="ai-note">${I.spark}<span>An AI (Google Gemini) helps break this into steps, so what you type is sent to it. Leave out names and private details.</span></p>` : ""}
+    ${AI_URL ? `<p class="ai-note">${I.spark}<span>AI helps break this into steps. Leave out private details.</span></p>` : ""}
   </form>
   <p class="or">or say it</p>
   <button class="mic-big" data-go="voice" aria-label="Say it out loud">${I.mic}</button>
   <div class="stack" style="gap:10px">
     <p class="label">Some ideas, if you like</p>
-    <div class="suggest">${["Drink some water","Go for a walk","Take a shower","Eat something","Reply to a message"].map(s => `<button class="chip" data-act="idea" data-text="${s}">${s}</button>`).join("")}</div>
+    <div class="suggest">${["Drink some water","Go for a walk","Take a shower","Eat a snack","Reply to a message"].map(s => `<button class="chip" data-act="idea" data-text="${s}">${s}</button>`).join("")}</div>
   </div>
 </div>`;
 
@@ -34,6 +34,6 @@ function startListening() {
 }
 
 Object.assign(ACT, {
-  idea(e, el) { startDraft(el.dataset.text); },
+  idea(e, el) { startDraft(el.dataset.text, { sure: true }); }, // our own ideas are clear: never ask what they mean
   voiceGo() { startDraft(S.voiceText || "Go for a walk"); },
 });

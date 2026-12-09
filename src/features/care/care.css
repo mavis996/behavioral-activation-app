@@ -6,3 +6,9 @@
 .care-pill svg { flex: none; width: 18px; height: 18px; color: var(--clay); }
 .care-pill.did { background: var(--leaf-soft); border-color: transparent; }
 .care-pill.did svg { color: var(--leaf); }
+
+/* "Did you do it?" sheet after tapping a tile */
+.care-ask { align-items: center; text-align: center; }
+.care-ask-icon { width: 56px; height: 56px; border-radius: 50%; background: var(--leaf-soft); color: var(--clay); display: grid; place-items: center; }
+.care-ask-icon svg { width: 30px; height: 30px; }
+.care-ask .btn-primary { align-self: stretch; }

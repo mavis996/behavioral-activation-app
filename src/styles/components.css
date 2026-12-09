@@ -7,7 +7,7 @@
 .brand-name { font-family: var(--display); font-size: 18px; white-space: nowrap; }
 @media (max-width: 359px) { .brand-name { display: none; } } /* very narrow phones: keep room for the help buttons */
 .topbar .right { display: flex; gap: 8px; align-items: center; }
-.help-pill { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; background: var(--sand); color: var(--ink); font-size: 14px; font-weight: 500; }
+.help-pill { display: inline-flex; align-items: center; gap: 6px; flex: none; white-space: nowrap; padding: 8px 14px; border-radius: 999px; background: var(--sand); color: var(--ink); font-size: 14px; font-weight: 500; }
 .help-pill svg { width: 16px; height: 16px; color: var(--clay); }
 .icon-btn { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); border: 1px solid var(--line); color: var(--muted); font-weight: 600; }
 .back { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 15px; padding: 8px 4px; align-self: flex-start; }
@@ -46,10 +46,11 @@
 /* Pixel counter (after a step, gallery) */
 .px-count { display: flex; align-items: center; gap: 10px; background: var(--leaf-soft); padding: 14px 16px; border-radius: var(--r-md); font-size: 15px; }
 .px-count .dot { width: 14px; height: 14px; border-radius: 4px; background: var(--clay); flex: none; }
+.gallery-hint { text-align: center; margin: 0; }
 
 /* Nav */
-.nav { display: grid; grid-template-columns: repeat(3, 1fr); padding: 8px 12px 10px; background: var(--surface); border-top: 1px solid var(--line); }
-.nav[hidden] { display: none; }
+.nav { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; /* as many equal columns as visible buttons */ padding: 8px 12px 10px; background: var(--surface); border-top: 1px solid var(--line); }
+.nav[hidden], .nav button[hidden] { display: none; }
 .nav button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; font-size: 13px; color: var(--muted); border-radius: 14px; }
 .nav button svg { width: 24px; height: 24px; }
 .nav button[aria-current="page"] { color: var(--leaf); font-weight: 500; }
@@ -61,4 +62,5 @@
 .sheet { width: 100%; background: var(--surface); border-radius: 28px 28px 0 0; padding: 26px 24px 28px; display: flex; flex-direction: column; gap: 16px; }
 
 /* Toast */
-.toast { position: absolute; left: 50%; bottom: 96px; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 12px 20px; border-radius: 999px; font-size: 15px; z-index: 30; max-width: calc(100% - 40px); text-align: center; animation: fade .3s ease both; }
+/* Centered with margins, not a transform: the fade animation sets its own transform. */
+.toast { position: absolute; left: 20px; right: 20px; margin-inline: auto; width: fit-content; bottom: 96px; background: var(--ink); color: var(--bg); padding: 12px 20px; border-radius: 999px; font-size: 15px; z-index: 30; text-align: center; animation: fade .3s ease both; }
