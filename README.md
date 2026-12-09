@@ -21,7 +21,9 @@ Out of the box the app uses built-in example steps. To get real AI steps, set up
 - "Taking care of you" cards on Home for basics like water, food and a bathroom break: one tap counts, and you choose which cards show in Settings
 - A pixel-art gallery that only grows, including turning your own photo into a pixel picture (48×48 or 64×64) that fills in as you go. The built-in pictures are 32×32. Each pixel you earn uncovers a block (4×4 for photos, 2×2 for built-ins), so a picture takes 144 or 256 pixels to finish, about the same pace as the old 12×12 and 16×16 ones. You see a preview first. The simple version is made in the browser; if the AI function is set up, you can also tap "Try an AI version" and pick whichever you like. You can name the picture on the preview, and rename or delete it later from the Gallery. Deleting a photo picture gives back the pixels placed on it
 - Settings for notifications, private learning, a trusted contact, and "Start over" to clear saved data
-- A "Need help now?" support screen
+- A "Need help now?" screen: urgent help first (988, emergency number), then **My safety plan**, the six core steps of a safety plan in order: warning signs, things I can do on my own, people and places that take my mind off things, people I can ask for help (includes the trusted contact), professionals and crisis lines (includes 988 and the Crisis Text Line), and making my space safer. People fill it in on a calmer day from that screen or from Settings. It is saved only on the phone and never sent to the AI.
+
+  > **Before this ships:** the safety plan and help screen wording (`src/features/support/support.js`) is a draft and must be reviewed by a clinician.
 
 ## Where data lives
 

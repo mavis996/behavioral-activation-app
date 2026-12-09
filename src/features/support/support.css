@@ -2,3 +2,23 @@
 .support-card { background: var(--surface); border-radius: var(--r-md); padding: 18px; display: flex; flex-direction: column; gap: 6px; border: 1px solid var(--line); }
 .support-card .num { font-size: 26px; font-weight: 600; color: var(--leaf); user-select: all; font-variant-numeric: tabular-nums; }
 .support-card a { color: var(--leaf); }
+.support-card.urgent { background: var(--leaf-soft); border-color: transparent; }
+.support-card.urgent .num { font-size: 26px; }
+
+/* My safety plan: numbered steps, tried in order */
+.plan { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.plan-step { display: flex; gap: 12px; align-items: flex-start; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); padding: 14px 16px; }
+.plan-n { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--leaf-soft); color: var(--leaf); display: grid; place-items: center; font-weight: 600; font-size: 14px; }
+.plan-body { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.plan-body h3 { margin: 0; font-size: 16px; font-weight: 600; }
+.plan-body a { color: var(--leaf); }
+.plan-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; overflow-wrap: anywhere; }
+.plan-contact { overflow-wrap: anywhere; }
+.plan-line { display: flex; flex-direction: column; gap: 0; }
+.num-sm { font-weight: 600; color: var(--leaf); font-variant-numeric: tabular-nums; user-select: all; }
+
+/* Editing the plan */
+.plan-edit h2 { font-size: 20px; }
+.plan-in { font: inherit; width: 100%; padding: 12px 14px; border-radius: var(--r-sm); border: 1.5px solid var(--line); background: var(--bg); color: var(--ink); font-size: 16px; line-height: 1.45; resize: vertical; }
+.plan-in:focus { outline: none; border-color: var(--leaf); }
+.plan-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
