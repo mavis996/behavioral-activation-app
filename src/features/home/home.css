@@ -25,10 +25,10 @@
 .tip .link { align-self: flex-end; padding: 4px 2px; font-size: 14px; }
 .btn.glow { animation: glow-btn 2.4s ease-in-out 3; }
 @keyframes glow-btn { 0%, 100% { box-shadow: 0 0 0 0 transparent; } 50% { box-shadow: 0 0 0 6px var(--leaf-soft); } }
-/* Start (or "I did this step") with a quieter Skip beside it */
+/* A quieter Skip, then Start (or "I did this step"), on one row */
 .action-row { display: flex; gap: 10px; }
-.action-row .btn-primary { flex: 1; }
-.btn-skip { width: auto; flex: none; padding: 14px 18px; gap: 6px; font-size: 16px; color: var(--muted); }
+.action-row .btn-primary { flex: 1; min-width: 0; padding-inline: 14px; white-space: nowrap; }
+.btn-skip { width: auto; flex: none; padding: 14px 14px; gap: 6px; font-size: 15px; color: var(--muted); }
 
 /* Done list */
 .done-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
