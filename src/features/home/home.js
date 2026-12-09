@@ -19,7 +19,7 @@ V.home = () => {
       : open.some(isStarted) ? "Do the next small step below, or add your own."
       : "Start with the small thing below, or add your own.";
     body = `<div class="stack" style="gap:6px"><h1>Today's small things</h1>${guide ? `<p class="muted guide">${guide}</p>` : ""}</div>
-    <div class="stack" style="gap:16px">${tasks.map(taskCard).join("")}</div>
+    <div class="stack" style="gap:16px">${orderedTasks().map(taskCard).join("")}</div>
     <button class="btn btn-soft" data-go="add">${I.plus.replace("<svg", '<svg width="20" height="20"')}Add one small thing</button>`;
   }
   const done = S.doneLog.length ? `<section class="stack" style="gap:10px; margin-top:4px">
@@ -62,12 +62,19 @@ SHEETS.how = () => `<div class="sheet-bg" data-act="closeSheet"><div class="shee
 
 function findTask(id) { return S.tasks.find(t => t.id === +id); }
 
+/* Home order: the person's own tasks first (newest on top), then the app's suggestion,
+   then anything already finished today. */
+function orderedTasks() {
+  const rank = t => t.steps.every(s => s.done) ? 2 : t.suggested ? 1 : 0;
+  return [...S.tasks].sort((a, b) => rank(a) - rank(b) || (rank(a) === 0 ? b.id - a.id : 0));
+}
+
 /* First visit only: a small bubble pointing at Start on the first task that hasn't started.
    Gone for good once they tap Start or "Got it", or if they've used the app before. */
 const usedBefore = () => S.finished.length > 0 || S.tasks.some(isStarted);
 function showStartTip(t) {
   if (S.tips.start || usedBefore()) return false;
-  return t === S.tasks.find(x => !isStarted(x) && x.steps.some(s => !s.done));
+  return t === orderedTasks().find(x => !isStarted(x) && x.steps.some(s => !s.done));
 }
 const startTip = `<div class="tip" role="note">
     <p>When you're ready, tap <b>Start</b>. It begins with one tiny step, and you can stop anytime.</p>
