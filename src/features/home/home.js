@@ -92,22 +92,24 @@ const startTip = `<div class="tip" role="note">
   </div>`;
 
 /* Tapping Start: an optional "before" mood. Closing the sheet leaves the task as it was. */
-SHEETS.startMood = () => `<div class="sheet-bg" data-act="closeSheet"><div class="sheet" role="dialog" aria-label="Before you start">
+SHEETS.startMood = () => `<div class="sheet-bg ${S.startPick !== null ? "still" : ""}" data-act="closeSheet"><div class="sheet" role="dialog" aria-label="Before you start" style="max-height:92%; overflow-y:auto">
     <h2>Before you start, how do you feel?</h2>
     <p class="small muted">Only if you like. Later you can see how small things change how you feel.</p>
-    ${moodFaces("startMood", "How do you feel before you start?")}
+    ${moodFaces("startMood", "How do you feel before you start?", S.startPick)}
+    ${S.startPick !== null ? moodWordsBlock("startDone", "Start") : ""}
     <button class="link" data-act="startSkip">Skip</button>
   </div></div>`;
 
 Object.assign(ACT, {
   how() { S.sheet = "how"; render(); },
-  start(e, el) { S.tips.start = true; S.startTask = +el.dataset.task; S.sheet = "startMood"; render(); },
+  start(e, el) { S.tips.start = true; S.startTask = +el.dataset.task; S.startPick = null; S.moodWords = []; S.sheet = "startMood"; render(); },
   tipDone() { S.tips.start = true; render(); },
   careTipDone() { S.tips.care = true; render(); },
-  startMood(e, el) {
+  startMood(e, el) { S.startPick = +el.dataset.v; render(); }, // then optional words, then Start
+  startDone() {
     const t = findTask(S.startTask); if (!t) return;
-    startTask(t, +el.dataset.v);
-    S.sheet = null; toast("Thanks. Here's your first small step."); render();
+    startTask(t, S.startPick, S.moodWords);
+    S.sheet = null; S.startPick = null; S.moodWords = []; toast("Thanks. Here's your first small step."); render();
   },
   startSkip() { const t = findTask(S.startTask); if (t) startTask(t); S.sheet = null; render(); },
   homeCheck(e, el) {
