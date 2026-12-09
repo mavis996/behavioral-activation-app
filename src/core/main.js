@@ -13,13 +13,17 @@ document.addEventListener("submit", e => {
   e.preventDefault();
   if (e.target.id === "addForm") startDraft(document.getElementById("taskIn").value);
   if (e.target.id === "askForm") answerAsk(document.getElementById("askIn").value);
+  if (e.target.id === "bigForm") answerBig();
 });
 document.addEventListener("keydown", e => {
   if (e.target.matches("[data-edit]") && e.key === "Enter") { e.preventDefault(); commitEdit(); }
   if (e.key === "Escape" && S.sheet) { S.sheet = null; render(); }
 });
 document.getElementById("photoIn").addEventListener("change", e => { loadPhoto(e.target.files[0], S.photoN); e.target.value = ""; });
-document.addEventListener("input", e => { const k = e.target.dataset.set; if (k) S.settings[k] = e.target.value; });
+document.addEventListener("input", e => {
+  const k = e.target.dataset.set; if (k) S.settings[k] = e.target.value;
+  if (e.target.id === "bigIn" && S.draft?.big) S.draft.big.note = e.target.value;
+});
 
 // First-timers go straight to Home. The opening screen and its daily pixels
 // start once they have finished their first task.
