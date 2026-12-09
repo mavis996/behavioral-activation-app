@@ -42,7 +42,7 @@
 .helps .big { font-family: var(--display); font-size: 19px; line-height: 1.3; }
 
 /* Pixel counter (after a step, gallery) */
-.px-count { display: flex; align-items: center; gap: 10px; background: var(--sand); padding: 14px 16px; border-radius: var(--r-md); font-size: 15px; }
+.px-count { display: flex; align-items: center; gap: 10px; background: var(--leaf-soft); padding: 14px 16px; border-radius: var(--r-md); font-size: 15px; }
 .px-count .dot { width: 14px; height: 14px; border-radius: 4px; background: var(--clay); flex: none; }
 
 /* Nav */
