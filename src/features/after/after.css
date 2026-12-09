@@ -17,9 +17,11 @@
 .after-finish { background: linear-gradient(180deg, var(--leaf-soft) 0%, var(--bg) 45%); }
 .bloom { display: grid; place-items: center; padding-top: 8px; }
 .bloom svg { width: min(220px, 70%); height: auto; }
-.faces { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
-.face { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 2px; border-radius: var(--r-sm); }
-.face svg { width: 52px; height: 52px; }
+.faces { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+.face { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 0; border-radius: var(--r-sm); }
+.face svg { width: 100%; max-width: 46px; height: auto; }
+.mood-words { display: flex; flex-direction: column; gap: 8px; }
+.mood-words .chip { padding: 8px 14px; font-size: 14px; }
 .face[aria-pressed="true"] { background: var(--leaf-soft); }
 /* "When you started → Now" */
 .mood-pair { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; background: var(--bg); border-radius: var(--r-md); padding: 14px 10px; }
