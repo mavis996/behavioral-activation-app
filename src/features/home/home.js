@@ -44,16 +44,16 @@ function taskCard(t) {
   const next = t.steps.find(s => !s.done);
   const doneCount = t.steps.filter(s => s.done).length;
   const inner = next ? `
-      <div class="next-step">
-        <span class="label">Next small step</span>
-        <span class="text">${esc(next.text)}</span>
-      </div>
+      <button class="next-step next-step-link" data-act="open" data-task="${t.id}" aria-label="Next small step: ${esc(next.text)}. See all steps">
+        <span class="next-step-body"><span class="label">Next small step</span>
+        <span class="text">${esc(next.text)}</span></span>
+        <span class="chev">${I.chevron}</span>
+      </button>
       ${isStarted(t)
         ? `<button class="btn btn-primary" data-act="homeCheck" data-task="${t.id}" data-step="${next.id}">${I.check.replace("<svg", '<svg width="22" height="22"')}I did this step</button>`
-        : `<div class="tip-anchor">${showStartTip(t) ? startTip : ""}<button class="btn btn-primary ${showStartTip(t) ? "glow" : ""}" data-act="start" data-task="${t.id}">Start</button></div>`}
+        : `<div class="tip-anchor">${showStartTip(t) ? startTip : ""}<button class="btn btn-primary ${showStartTip(t) ? "glow" : ""}" data-act="start" data-task="${t.id}">${I.play.replace("<svg", '<svg width="20" height="20"')}Start</button></div>`}
       <div class="quiet-links">
-        ${t.steps.filter(x => !x.done).length > 1 ? `<button class="link" data-act="skip" data-task="${t.id}" data-step="${next.id}">Show me a different step</button>` : "<span></span>"}
-        <button class="link" data-act="open" data-task="${t.id}">See all steps</button>
+        ${t.steps.filter(x => !x.done).length > 1 ? `<button class="link" data-act="skip" data-task="${t.id}" data-step="${next.id}">Skip this step</button>` : ""}
       </div>`
     : `<div class="next-step"><span class="text">You did this today.</span><span class="muted small">That's enough. Really.</span></div>
        <button class="link" data-act="open" data-task="${t.id}" style="align-self:flex-start; padding-left:0">See the steps</button>`;
