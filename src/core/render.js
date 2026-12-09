@@ -9,6 +9,7 @@ function render() {
   $app.innerHTML = (V[S.view] || V.home)() + sheetHTML();
   const main = ["home", "gallery", "settings"].includes(S.view);
   $nav.hidden = !main;
+  $nav.querySelector('[data-go="gallery"]').hidden = isLearning(); // the artwork is introduced after the first finished task
   $nav.querySelectorAll("button").forEach(b => b.dataset.go === S.view ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
   paintCanvases();
   if (S.editStep) { const e = document.getElementById("edit-" + S.editStep); if (e) { e.focus(); e.select(); } }

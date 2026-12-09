@@ -48,8 +48,8 @@
 .px-count .dot { width: 14px; height: 14px; border-radius: 4px; background: var(--clay); flex: none; }
 
 /* Nav */
-.nav { display: grid; grid-template-columns: repeat(3, 1fr); padding: 8px 12px 10px; background: var(--surface); border-top: 1px solid var(--line); }
-.nav[hidden] { display: none; }
+.nav { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; /* as many equal columns as visible buttons */ padding: 8px 12px 10px; background: var(--surface); border-top: 1px solid var(--line); }
+.nav[hidden], .nav button[hidden] { display: none; }
 .nav button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; font-size: 13px; color: var(--muted); border-radius: 14px; }
 .nav button svg { width: 24px; height: 24px; }
 .nav button[aria-current="page"] { color: var(--leaf); font-weight: 500; }
