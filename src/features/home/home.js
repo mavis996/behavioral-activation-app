@@ -65,11 +65,14 @@ function taskCard(t) {
         <span class="next-step-body"><span class="text">Resting until tomorrow.</span><span class="muted small">You skipped the rest for today. That's okay.</span></span>
         <button class="link" data-act="unskip" data-task="${t.id}">Bring it back</button>
       </div>`
-    : `<div class="next-step"><span class="text">You did this today.</span><span class="muted small">That's enough. Really.</span></div>
-       <button class="link" data-act="open" data-task="${t.id}" style="align-self:flex-start; padding-left:0">See the steps</button>`;
-  return `<article class="card">
+    : `<button class="next-step next-step-link done-box" data-act="open" data-task="${t.id}" aria-label="You did this today. That's enough. Really. See the steps">
+        <span class="next-step-body"><span class="text">You did this today.</span><span class="muted small">That's enough. Really.</span></span>
+        <span class="chev">${I.chevron}</span>
+      </button>`;
+  const title = `<button class="task-title" data-act="open" data-task="${t.id}">${esc(t.title)}</button>`;
+  return `<article class="card${next || resting ? "" : " card-done"}">
     ${t.suggested ? `<span class="label">${t.why ? "Something that helped you before" : "A gentle suggestion"}</span>` : ""}
-    <button class="task-title" data-act="open" data-task="${t.id}">${esc(t.title)}</button>
+    ${next || resting ? title : `<div class="task-title-row">${title}<span class="done-check" aria-label="Done">${I.check}</span></div>`}
     ${t.suggested && t.why ? `<p class="small muted">${esc(t.why)}</p>` : ""}
     ${t.suggested && !isStarted(t) ? `<button class="link suggest-other" data-act="suggestOther">Suggest something else</button>` : ""}
     ${doneCount && next ? `<p class="small muted">${I.leaf.replace("<svg", '<svg width="14" height="14" style="vertical-align:-2px;color:var(--leaf)"')} ${doneCount === 1 ? "One step done already." : doneCount + " steps done already."}</p>` : ""}
