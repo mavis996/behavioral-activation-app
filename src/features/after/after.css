@@ -1,4 +1,7 @@
-/* After a step: small and quiet, with a check. */
+/* After a step: small and quiet, with a check. The pixel count is a plain line in the top-right corner. */
+.px-corner { display: flex; justify-content: flex-end; align-items: center; gap: 6px; padding: 14px 20px 0; font-size: 13px; color: var(--muted); }
+.px-corner b { font-weight: 600; color: var(--ink); }
+.px-corner .dot { width: 10px; height: 10px; border-radius: 3px; background: var(--clay); flex: none; }
 .step-mark { align-self: center; width: 72px; height: 72px; border-radius: 50%; background: var(--leaf-soft); color: var(--leaf); display: grid; place-items: center; }
 .step-mark svg { width: 34px; height: 34px; }
 .after-step h1 { font-size: 24px; }
