@@ -65,8 +65,9 @@ const BLOOM = `<svg viewBox="0 0 200 150" aria-hidden="true">
 </svg>`;
 
 /* The pixels and the way on: shown after any step, care tile or finished task (once the mood is answered). */
-const afterActions = (homeFirst) => `
-  <div class="px-count"><span class="dot"></span><span>You have <b>${S.pixels}</b> pixel${S.pixels === 1 ? "" : "s"} for your artwork.</span></div>
+const pixelsLine = () => `You have <b>${S.pixels}</b> pixel${S.pixels === 1 ? "" : "s"} for your artwork.`;
+const afterActions = (homeFirst, withCount = true) => `
+  ${withCount ? `<div class="px-count"><span class="dot"></span><span>${pixelsLine()}</span></div>` : ""}
   ${homeFirst
     ? `<button class="btn btn-primary" data-go="home">Back home</button><button class="btn btn-soft" data-go="gallery">Add to my artwork</button>`
     : `<button class="btn btn-earth" data-go="gallery">Add to my artwork</button><button class="btn btn-soft" data-go="home">Back home</button>`}`;
@@ -76,10 +77,12 @@ V.after = () => {
   return l.kind === "finish" ? finishedScreen(l) : stepScreen(l);
 };
 
-/* One step (or a care tile): small and quiet. The next step is offered, never pushed. */
+/* One step (or a care tile): small and quiet. The next step is offered, never pushed.
+   The pixel count sits quietly in the top corner, so the focus stays on the task. */
 function stepScreen(l) {
   const care = l.kind === "care";
-  return `<div class="screen center after-step">
+  return `<p class="px-corner"><span class="dot" aria-hidden="true"></span><span>${pixelsLine()}</span></p>
+  <div class="screen center after-step">
     <div class="step-mark fade-in" aria-hidden="true">${I.check}</div>
     <div class="stack" style="text-align:center; gap:6px">
       <span class="label">${care ? "Taking care of you" : "One step done"}</span>
@@ -87,7 +90,7 @@ function stepScreen(l) {
       <p class="muted">${care ? "That counts." : "That counts. You can stop here. The next step will wait."}</p>
     </div>
     ${l.next ? `<div class="next-step"><span class="label">Next small step, if you like</span><span class="text">${esc(l.next)}</span></div>` : ""}
-    <section class="stack" style="gap:12px">${afterActions(!care)}</section>
+    <section class="stack" style="gap:12px">${afterActions(!care, false)}</section>
   </div>`;
 }
 
