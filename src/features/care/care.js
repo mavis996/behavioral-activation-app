@@ -24,11 +24,10 @@ function careSection() {
   if (!items.length) return "";
   return `<section class="care-row" aria-label="Taking care of you">
     <p class="care-head"><span class="label">Taking care of you</span><span class="small muted">Tap one if you did it</span></p>
-    ${S.tips.care || S.sheet ? "" : careTip /* wait until any sheet (like the Gallery intro) is closed */}
-    <div class="care">${items.map(b => {
+    <div class="tip-anchor">${S.tips.care || S.sheet ? "" : careTip /* wait until any sheet (like the Gallery intro) is closed */}<div class="care">${items.map(b => {
       const did = S.careDone[b.k];
       return `<button class="care-pill ${did ? "did" : ""}" data-act="care" data-k="${b.k}" aria-label="${b.tile}${did ? ", done today" : ""}">${did ? I.check : b.icon}<span>${b.tile}</span></button>`;
-    }).join("")}</div>
+    }).join("")}</div></div>
   </section>`;
 }
 
