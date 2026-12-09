@@ -6,9 +6,12 @@
 V.home = () => {
   refreshSuggestion();
   const tasks = S.tasks;
+  // What they did today: one quiet line near the top that opens the full list. Never shown at zero.
+  const n = S.doneLog.length;
+  const doneLine = n ? `<button class="done-line" data-act="doneList">${I.leaf}<span>${n} small thing${n === 1 ? "" : "s"} done today</span><span class="chev" aria-hidden="true">›</span></button>` : "";
   let body;
   if (!tasks.length) {
-    body = `<div class="empty">
+    body = `${doneLine}<div class="empty">
       <h1>Nothing here yet.</h1>
       <p class="muted">Want to add one small thing?</p>
       <button class="plus-big" data-go="add" aria-label="Add one small thing">${I.plus}</button>
@@ -19,17 +22,21 @@ V.home = () => {
     const guide = !open.length ? ""
       : open.some(isStarted) ? "Do the next small step below, or add your own."
       : "Start with the small thing below, or add your own.";
-    body = `<div class="stack" style="gap:6px"><h1>Today's small things</h1>${guide ? `<p class="muted guide">${guide}</p>` : ""}</div>
+    body = `<div class="stack" style="gap:6px"><h1>Today's small things</h1>${guide ? `<p class="muted guide">${guide}</p>` : ""}${doneLine}</div>
     <div class="stack" style="gap:16px">${orderedTasks().map(taskCard).join("")}</div>
     <button class="btn btn-soft" data-go="add">${I.plus.replace("<svg", '<svg width="20" height="20"')}Add one small thing</button>`;
   }
-  const done = S.doneLog.length ? `<section class="stack" style="gap:10px; margin-top:4px">
-      <p class="label">Things you did today</p>
-      <ul class="done-list">${S.doneLog.map(d => `<li>${I.leaf}<span>${esc(d.text)}</span></li>`).join("")}</ul>
-    </section>` : "";
   return topbar(`<button class="icon-btn" data-act="how" aria-label="How ${APP_NAME} works">?</button>`) +
-    `<div class="screen">${body}${careSection()}${done}</div>`;
+    `<div class="screen">${body}${careSection()}</div>`;
 };
+
+/* The full list of what they did today, from the line at the top of Home. */
+SHEETS.doneList = () => `<div class="sheet-bg" data-act="closeSheet"><div class="sheet" role="dialog" aria-label="What you did today" style="max-height:80%; overflow-y:auto">
+    <h2>What you did today</h2>
+    <ul class="done-list">${S.doneLog.map(d => `<li>${I.leaf}<span>${esc(d.text)}</span></li>`).join("")}</ul>
+    <p class="small muted">Every one of these counts.</p>
+    <button class="btn btn-primary" data-act="closeSheet">Close</button>
+  </div></div>`;
 
 function taskCard(t) {
   const next = t.steps.find(s => !s.done);
@@ -97,6 +104,7 @@ Object.assign(ACT, {
   how() { S.sheet = "how"; render(); },
   start(e, el) { S.tips.start = true; S.startTask = +el.dataset.task; S.startPick = null; S.moodWords = []; S.sheet = "startMood"; render(); },
   tipDone() { S.tips.start = true; render(); },
+  doneList() { S.sheet = "doneList"; render(); },
   startMood(e, el) { S.startPick = +el.dataset.v; render(); }, // then optional words, then Start
   startDone() {
     const t = findTask(S.startTask); if (!t) return;
