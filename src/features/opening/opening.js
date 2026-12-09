@@ -26,8 +26,10 @@ function giveOpenGift(force) {
 
 V.opening = () => {
   const n = S.openGift;
-  const gift = n
-    ? `<div class="px-count"><span class="dot"></span><span>Here are <b>${n}</b> pixels for your artwork.</span></div>`
+  const gift = isLearning() ? "" // no artwork yet before the first finished task
+    : n
+    ? `<div class="px-count"><span class="dot"></span><span>Here are <b>${n}</b> pixels for your artwork.</span></div>
+       ${isLearning() ? "" : galleryHint}`
     : `<p class="muted">Today's opening pixels are already in your artwork.</p>`;
   return `<div class="opening fade-in">
     <div><p class="welcome">${S.opens > 0 ? "Welcome back." : `Welcome to ${APP_NAME}.`}</p></div>
@@ -37,8 +39,7 @@ V.opening = () => {
       ${gift}
     </div>
     <div class="stack">
-      ${n ? `<button class="btn btn-earth" data-go="gallery">Add to my artwork</button>` : ""}
-      <button class="btn ${n ? "btn-soft" : "btn-primary"}" data-go="home">Go to Home</button>
+      <button class="btn btn-primary" data-go="home">Go to Home</button>
     </div>
   </div>`;
 };

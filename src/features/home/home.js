@@ -3,6 +3,11 @@
    the "Things you did today" list, and the "How this app works" sheet.
    The "Taking care of you" tiles live in features/care. */
 
+/* Until someone finishes their first task there is no artwork anywhere: no Gallery tab
+   (core/render.js), no pixel counts or artwork mentions. Everything else on Home shows from the start.
+   Finishing the first task introduces Gallery with a short sheet (features/after). */
+const isLearning = () => !S.finished.length;
+
 V.home = () => {
   refreshSuggestion();
   const tasks = S.tasks;
@@ -18,7 +23,7 @@ V.home = () => {
     </div>`;
   } else {
     // One line of guidance where people land. Nothing extra once everything is done.
-    const open = tasks.filter(t => t.steps.some(s => !s.done));
+    const open = tasks.filter(nextStep);
     const guide = !open.length ? ""
       : open.some(isStarted) ? "Do the next small step below, or add your own."
       : "Start with the small thing below, or add your own.";
@@ -40,19 +45,25 @@ SHEETS.doneList = () => `<div class="sheet-bg" data-act="closeSheet"><div class=
   </div></div>`;
 
 function taskCard(t) {
-  const next = t.steps.find(s => !s.done);
+  const next = nextStep(t), resting = !next && t.steps.some(s => !s.done);
   const doneCount = t.steps.filter(s => s.done).length;
   const inner = next ? `
-      <div class="next-step">
-        <span class="label">Next small step</span>
-        <span class="text">${esc(next.text)}</span>
-      </div>
-      ${isStarted(t)
-        ? `<button class="btn btn-primary" data-act="homeCheck" data-task="${t.id}" data-step="${next.id}">${I.check.replace("<svg", '<svg width="22" height="22"')}I did this step</button>`
-        : `${showStartTip(t) ? startTip : ""}<button class="btn btn-primary ${showStartTip(t) ? "glow" : ""}" data-act="start" data-task="${t.id}">Start</button>`}
-      <div class="quiet-links">
-        ${t.steps.filter(x => !x.done).length > 1 ? `<button class="link" data-act="skip" data-task="${t.id}" data-step="${next.id}">Show me a different step</button>` : "<span></span>"}
-        <button class="link" data-act="open" data-task="${t.id}">See all steps</button>
+      <button class="next-step next-step-link" data-act="open" data-task="${t.id}" aria-label="Next small step: ${esc(next.text)}. See all steps">
+        <span class="next-step-body"><span class="label">Next small step</span>
+        <span class="text">${esc(next.text)}</span></span>
+        <span class="chev">${I.chevron}</span>
+      </button>
+      <div class="tip-anchor">${!isStarted(t) && showStartTip(t) ? startTip : ""}
+        <div class="action-row">
+          <button class="btn btn-soft btn-skip" data-act="skip" data-task="${t.id}" data-step="${next.id}" aria-label="Skip this step for today">Skip${I.skip}</button>
+          ${isStarted(t)
+            ? `<button class="btn btn-primary" data-act="homeCheck" data-task="${t.id}" data-step="${next.id}">${I.check.replace("<svg", '<svg width="22" height="22"')}I did this step</button>`
+            : `<button class="btn btn-primary ${showStartTip(t) ? "glow" : ""}" data-act="start" data-task="${t.id}">${I.play.replace("<svg", '<svg width="20" height="20"')}Start</button>`}
+        </div>
+      </div>`
+    : resting ? `<div class="next-step done-box rest-box">
+        <span class="next-step-body"><span class="text">Resting until tomorrow.</span><span class="muted small">You skipped the rest for today. That's okay.</span></span>
+        <button class="link" data-act="unskip" data-task="${t.id}">Bring it back</button>
       </div>`
     : `<div class="next-step"><span class="text">You did this today.</span><span class="muted small">That's enough. Really.</span></div>
        <button class="link" data-act="open" data-task="${t.id}" style="align-self:flex-start; padding-left:0">See the steps</button>`;
@@ -73,10 +84,15 @@ SHEETS.how = () => `<div class="sheet-bg" data-act="closeSheet"><div class="shee
 
 function findTask(id) { return S.tasks.find(t => t.id === +id); }
 
+/* Skip sets a step aside until tomorrow: it stays in the task, but Home offers the next one.
+   A step skipped on an earlier day counts as not skipped again. */
+const skippedToday = s => s.skipped === dayKey();
+const nextStep = t => t.steps.find(s => !s.done && !skippedToday(s));
+
 /* Home order: the person's own tasks first (newest on top), then the app's suggestion,
-   then anything already finished today. */
+   then tasks resting until tomorrow, then anything already finished today. */
 function orderedTasks() {
-  const rank = t => t.steps.every(s => s.done) ? 2 : t.suggested ? 1 : 0;
+  const rank = t => t.steps.every(s => s.done) ? 3 : !nextStep(t) ? 2 : t.suggested ? 1 : 0;
   return [...S.tasks].sort((a, b) => rank(a) - rank(b) || (rank(a) === 0 ? b.id - a.id : 0));
 }
 
@@ -85,10 +101,10 @@ function orderedTasks() {
 const usedBefore = () => S.finished.length > 0 || S.tasks.some(isStarted);
 function showStartTip(t) {
   if (S.tips.start || usedBefore()) return false;
-  return t === orderedTasks().find(x => !isStarted(x) && x.steps.some(s => !s.done));
+  return t === orderedTasks().find(x => !isStarted(x) && nextStep(x));
 }
 const startTip = `<div class="tip" role="note">
-    <p>When you're ready, tap <b>Start</b>. It begins with one tiny step, and you can stop anytime.</p>
+    <p>Tap <b>Start</b> when you're ready. You can stop anytime.</p>
     <button class="link" data-act="tipDone">Got it</button>
   </div>`;
 
@@ -119,15 +135,18 @@ Object.assign(ACT, {
     s.done = true; recordDone(s.text, t.title, t.id);
     if (t.steps.every(x => x.done)) { finishTask(t); return; }
     // One step: the calm moment and its pixels, no mood question.
-    const next = t.steps.find(x => !x.done);
+    const next = nextStep(t);
     S.last = { text: s.text, next: next && next.text, nextId: next && next.id, taskId: t.id, kind: "step" };
     S.afterStage = "art"; S.mood = null; go("after");
   },
   skip(e, el) {
-    const t = findTask(el.dataset.task), i = t.steps.findIndex(x => x.id === +el.dataset.step);
-    const left = t.steps.filter(x => !x.done);
-    if (left.length > 1) { const [s] = t.steps.splice(i, 1); t.steps.push(s); toast("Sure. Here's another one."); }
-    else toast("That's okay. It'll be here if you want it.");
+    const t = findTask(el.dataset.task), s = t.steps.find(x => x.id === +el.dataset.step);
+    s.skipped = dayKey();
+    toast(nextStep(t) ? "Okay. That one can wait until tomorrow." : "Okay. This can rest until tomorrow.");
+    render();
+  },
+  unskip(e, el) {
+    findTask(el.dataset.task).steps.forEach(s => { delete s.skipped; });
     render();
   },
   open(e, el) { const t = findTask(el.dataset.task); S.draft = Object.assign(t, { isNew: false }); S.openStep = S.editStep = null; go("split"); },

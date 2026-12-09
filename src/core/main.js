@@ -25,5 +25,8 @@ document.addEventListener("input", e => {
   if (e.target.id === "bigIn" && S.draft?.big) S.draft.big.note = e.target.value;
 });
 
-giveOpenGift();
+// Everyone starts on the opening screen. Its daily pixels start once they have
+// finished their first task (before that there is no artwork yet).
+if (!isLearning()) giveOpenGift();
+S.view = "opening";
 render();
