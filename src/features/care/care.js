@@ -12,15 +12,15 @@ const BASICS = [
   { k: "air", tile: "Fresh air", did: "Got some fresh air", icon: careIcon('<path d="M3 9h11a3 3 0 1 0-3-3M3 15h14a3 3 0 1 1-3 3M3 12h7"/>') },
 ];
 
-/* Rendered inside the Home screen. */
+/* Rendered near the top of Home, above the task cards, as small pills so it's always in view. */
 function careSection() {
   const items = BASICS.filter(b => S.settings.basics.includes(b.k));
   if (!items.length) return "";
-  return `<section class="stack" style="gap:12px">
-    <div><p class="label">Taking care of you</p><p class="small muted">Tap one if you did it. Any of these counts.</p></div>
+  return `<section class="care-row" aria-label="Taking care of you">
+    <p class="care-head"><span class="label">Taking care of you</span><span class="small muted">Tap one if you did it</span></p>
     <div class="care">${items.map(b => {
       const did = S.careDone[b.k];
-      return `<button class="care-tile ${did ? "did" : ""}" data-act="care" data-k="${b.k}">${b.icon}<span>${b.tile}${did ? "<small>Done today</small>" : ""}</span></button>`;
+      return `<button class="care-pill ${did ? "did" : ""}" data-act="care" data-k="${b.k}" aria-label="${b.tile}${did ? ", done today" : ""}">${did ? I.check : b.icon}<span>${b.tile}</span></button>`;
     }).join("")}</div>
   </section>`;
 }

@@ -5,7 +5,7 @@
    If storage is blocked (some private windows), the app still works and forgets on reload.
    Loaded right after core/state.js; render() calls saveState() after every redraw. */
 const SAVE_KEY = "small-steps-v1";
-const KEEP = ["tasks", "doneLog", "moods", "finished", "pixels", "earned", "settings", "careDone", "photoN", "giftDay", "tips"];
+const KEEP = ["tasks", "doneLog", "moods", "finished", "pixels", "earned", "settings", "careDone", "photoN", "giftDay", "tips", "plan", "suggest"];
 let saving = true;
 
 const dayKey = () => new Date().toDateString();
@@ -23,8 +23,12 @@ function loadState() {
   let data = null;
   try { data = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch { /* blocked or unreadable */ }
   if (!data) return;
+  const defaults = S.settings;
   KEEP.forEach(k => { if (k in data) S[k] = data[k]; });
-  S.settings = { ...S.settings, ...data.settings }; // keep defaults for settings added later
+  S.settings = { ...defaults, ...data.settings }; // keep defaults for settings added later
+  S.tips = { start: false, ...S.tips };
+  S.suggest = { offDay: null, skipDay: null, skip: 0, ...S.suggest };
+  S.plan = { ...S.plan };
   if (data.art) S.art = upgradeArt(unpackArt(data.art));
   if (data.collection) S.collection = data.collection.map(a => upgradeArt(unpackArt(a)));
   if (data.day !== dayKey()) { S.doneLog = []; S.careDone = {}; }

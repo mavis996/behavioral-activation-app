@@ -1,6 +1,6 @@
-# Behavioral activation app (prototype)
+# Bit by Bit (prototype)
 
-_Name not decided yet._
+_Working name. To change it in the app, edit `APP_NAME` in `src/core/app.js` and the `<title>` in `index.html`._
 
 A clickable, mobile-first prototype of a gentle behavioral-activation app. It helps people with low energy do everyday things by breaking tasks into very small steps.
 
@@ -13,16 +13,17 @@ Out of the box the app uses built-in example steps. To get real AI steps, set up
 ## What's in it
 
 - Opening screen that gives 3–5 pixels for opening the app (once a day)
-- Home with "Today's small things", one line of guidance under the title, and the next small step. Tasks you add yourself come first (newest on top), then the app's suggestion, then anything finished today. The first time someone opens the app, a small hint points at the Start button on the first task
+- Home with "Today's small things", one line of guidance under the title, and the next small step. Once anything is done, a small line under the title ("3 small things done today") opens the full list; it never shows at zero. One suggested task a day: at first "A gentle suggestion" from a short starter list (skipping anything that matches a switched-on care tile); once Learning is on and there are at least 3 finished tasks with a before and after mood, "Something that helped you before", picked on the phone from the tasks that lifted the mood most (never one followed by feeling worse), with the reason and the steps they did. "Suggest something else" swaps it. Settings → Prototype tools → "Fill in a sample week" shows the personal version right away. Tasks you add yourself come first (newest on top), then the app's suggestion, then anything finished today. The first time someone opens the app, a small hint points at the Start button on the first task
 - Add a task by typing or with a simulated voice screen
 - Split screen: break a task into steps, tap "Smaller!" to break them down further, "Bigger" to go back
-- When a task is too vague to break down (like "eat" or "hydrate"), the AI says it isn't sure and asks what you mean, with a few guesses to tap, a box to say it your way, or "Just give me some steps"
-- When a task is clear but big (like "make a game" or "write an essay"), the AI doesn't question it. It asks 2–3 quick, optional follow-up questions about the details (what the assignment is, how far along you are), then gives first steps that get you started on the next small piece
-- A calm moment after each step. Mood is asked only twice per task, both optional: when you tap Start, and when you finish the last step. The before/after pair is kept with the task, shown after finishing, in the note when you tap a pixel, and in "What helps you" (which only lists tasks that lifted your mood)
-- "Taking care of you" cards on Home for basics like water, food and a bathroom break: one tap counts, and you choose which cards show in Settings
+- When a task is too vague to break down (like "hydrate"), the AI says it isn't sure and asks what you mean, with a few guesses to tap, a box to say it your way, or "Just give me some steps"
+- A calm moment after each step. Mood is asked only twice per task, both optional: when you tap Start, and when you finish the last step. Each answer is one of six faces (very low, low, so-so, fairly okay, okay, good) and then, if you like, a few words to tap (tired, anxious, sad, numb, overwhelmed, calm, relieved, hopeful, proud). The before/after pair is kept with the task, shown after finishing, in the note when you tap a pixel, and in "What helps you" (which only lists tasks that lifted your mood)
+- "Taking care of you" on Home, as small pills near the top (above the task cards) for basics like water, food and a bathroom break: one tap counts, and you choose which cards show in Settings
 - A pixel-art gallery that only grows, including turning your own photo into a pixel picture (48×48 or 64×64) that fills in as you go. The built-in pictures are 32×32. Each pixel you earn uncovers a block (4×4 for photos, 2×2 for built-ins), so a picture takes 144 or 256 pixels to finish, about the same pace as the old 12×12 and 16×16 ones. You see a preview first. The simple version is made in the browser; if the AI function is set up, you can also tap "Try an AI version" and pick whichever you like. You can name the picture on the preview, and rename or delete it later from the Gallery. Deleting a photo picture gives back the pixels placed on it
 - Settings for notifications, private learning, a trusted contact, and "Start over" to clear saved data
-- A "Need help now?" support screen
+- A "Need help now?" screen: urgent help first (988, emergency number), then **My safety plan**, the six core steps of a safety plan in order: warning signs, things I can do on my own, people and places that take my mind off things, people I can ask for help (includes the trusted contact), professionals and crisis lines (includes 988 and the Crisis Text Line), and making my space safer. People fill it in on a calmer day from that screen or from Settings. It is saved only on the phone and never sent to the AI.
+
+  > **Before this ships:** the safety plan and help screen wording (`src/features/support/support.js`) is a draft and must be reviewed by a clinician.
 
 ## Where data lives
 
