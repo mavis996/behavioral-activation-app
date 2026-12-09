@@ -49,11 +49,13 @@ function taskCard(t) {
         <span class="text">${esc(next.text)}</span></span>
         <span class="chev">${I.chevron}</span>
       </button>
-      ${isStarted(t)
-        ? `<button class="btn btn-primary" data-act="homeCheck" data-task="${t.id}" data-step="${next.id}">${I.check.replace("<svg", '<svg width="22" height="22"')}I did this step</button>`
-        : `<div class="tip-anchor">${showStartTip(t) ? startTip : ""}<button class="btn btn-primary ${showStartTip(t) ? "glow" : ""}" data-act="start" data-task="${t.id}">${I.play.replace("<svg", '<svg width="20" height="20"')}Start</button></div>`}
-      <div class="quiet-links">
-        ${t.steps.filter(x => !x.done).length > 1 ? `<button class="link" data-act="skip" data-task="${t.id}" data-step="${next.id}">Skip this step</button>` : ""}
+      <div class="tip-anchor">${!isStarted(t) && showStartTip(t) ? startTip : ""}
+        <div class="action-row">
+          ${isStarted(t)
+            ? `<button class="btn btn-primary" data-act="homeCheck" data-task="${t.id}" data-step="${next.id}">${I.check.replace("<svg", '<svg width="22" height="22"')}I did this step</button>`
+            : `<button class="btn btn-primary ${showStartTip(t) ? "glow" : ""}" data-act="start" data-task="${t.id}">${I.play.replace("<svg", '<svg width="20" height="20"')}Start</button>`}
+          ${t.steps.filter(x => !x.done).length > 1 ? `<button class="btn btn-soft btn-skip" data-act="skip" data-task="${t.id}" data-step="${next.id}" aria-label="Skip this step">Skip${I.skip}</button>` : ""}
+        </div>
       </div>`
     : `<button class="next-step next-step-link done-box" data-act="open" data-task="${t.id}" aria-label="You did this today. That's enough. Really. See the steps">
         <span class="next-step-body"><span class="text">You did this today.</span><span class="muted small">That's enough. Really.</span></span>
