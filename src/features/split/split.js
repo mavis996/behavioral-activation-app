@@ -124,7 +124,7 @@ Object.assign(ACT, {
   askPick(e, el) { const d = S.draft; d.title = cap(d.ask.choices[+el.dataset.i]); fillDraft(d, { sure: true }); },
   askSkip() { fillDraft(S.draft, { sure: true }); },
   splitBack() { S.draft && !S.draft.isNew ? go("home") : go("add"); },
-  setAside() { S.tasks = S.tasks.filter(t => t !== S.draft); toast("Taken off today's list. No problem."); go("home"); },
+  setAside() { if (S.draft.suggested) S.suggest.offDay = dayNum(); S.tasks = S.tasks.filter(t => t !== S.draft); toast("Taken off today's list. No problem."); go("home"); },
   splitCheck(e, el) {
     const d = S.draft, s = findStep(el.dataset.step);
     s.done = !s.done;

@@ -4,6 +4,7 @@
    The "Taking care of you" tiles live in features/care. */
 
 V.home = () => {
+  refreshSuggestion();
   const tasks = S.tasks;
   let body;
   if (!tasks.length) {
@@ -48,8 +49,10 @@ function taskCard(t) {
     : `<div class="next-step"><span class="text">You did this today.</span><span class="muted small">That's enough. Really.</span></div>
        <button class="link" data-act="open" data-task="${t.id}" style="align-self:flex-start; padding-left:0">See the steps</button>`;
   return `<article class="card">
-    ${t.suggested ? `<span class="label">A gentle suggestion</span>` : ""}
+    ${t.suggested ? `<span class="label">${t.why ? "Something that helped you before" : "A gentle suggestion"}</span>` : ""}
     <button class="task-title" data-act="open" data-task="${t.id}">${esc(t.title)}</button>
+    ${t.suggested && t.why ? `<p class="small muted">${esc(t.why)}</p>` : ""}
+    ${t.suggested && !isStarted(t) ? `<button class="link suggest-other" data-act="suggestOther">Suggest something else</button>` : ""}
     ${doneCount && next ? `<p class="small muted">${I.leaf.replace("<svg", '<svg width="14" height="14" style="vertical-align:-2px;color:var(--leaf)"')} ${doneCount === 1 ? "One step done already." : doneCount + " steps done already."}</p>` : ""}
     ${inner}
   </article>`;

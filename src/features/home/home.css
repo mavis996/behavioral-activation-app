@@ -3,6 +3,7 @@
 .next-step { background: var(--leaf-soft); border-radius: var(--r-md); padding: 16px 18px; display: flex; flex-direction: column; gap: 4px; }
 .next-step .text { font-size: 20px; font-weight: 500; }
 .guide { font-size: 16px; }
+.suggest-other { align-self: flex-start; padding: 0; font-size: 14px; margin-top: -6px; }
 
 /* First-visit hint above Start, with a little arrow pointing down at it */
 .tip { position: relative; background: var(--sand); border-radius: var(--r-md); padding: 12px 14px 8px; display: flex; flex-direction: column; gap: 2px; font-size: 15px; margin-bottom: 6px; animation: fade .4s ease both; }

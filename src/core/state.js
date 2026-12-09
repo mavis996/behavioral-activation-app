@@ -4,13 +4,13 @@
    Loaded after the feature files because it uses splitTask() from them. */
 const S = {
   view: "opening", opens: 0, openIdx: Math.floor(Math.random() * 6), openGift: 0, giftDay: null,
-  tasks: [{ id: uid++, title: "Drink some water", suggested: true, steps: splitTask("water"), history: [] }],
+  tasks: [], // today's suggestion is added by refreshSuggestion() (features/home/suggest.js)
   doneLog: [], moods: [], finished: [], pixels: 0, earned: [],
   art: { key: "garden", v: 2, placed: new Set() },
   collection: [{ key: "hills", v: 2, placed: new Set([...Array(PIC_N * PIC_N).keys()]) }],
   settings: { basics: ["water", "food", "break", "face"], notif: true, times: ["Midday"], tone: "Gentle", tracking: false, contactName: "Sam", contactPhone: "(555) 012-3456" },
   careDone: {}, photoN: 48, photo: null, renaming: false, draft: null, openStep: null, editStep: null, last: null, afterStage: "mood", mood: null, sheet: null, voiceText: "", thinking: false,
-  startTask: null, startPick: null, moodWords: [], tips: { start: false }, plan: {}, planFrom: null, supportReason: null, justPlaced: new Set(), from: "home",
+  startTask: null, startPick: null, moodWords: [], tips: { start: false }, suggest: { offDay: null, skipDay: null, skip: 0 }, plan: {}, planFrom: null, supportReason: null, justPlaced: new Set(), from: "home",
 };
 // Seed the current artwork from the ground up so it already looks alive:
 // the grass and soil, plus the middle of each flower and a bit of sun.
