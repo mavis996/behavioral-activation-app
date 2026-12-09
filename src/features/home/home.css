@@ -25,10 +25,9 @@
 .suggest-other { align-self: flex-start; padding: 0; font-size: 14px; margin-top: -6px; }
 
 /* First-visit hint above Start, with a little arrow pointing down at it */
-/* The hint sits in the flow right above what it points at (wrap both in .tip-anchor), so it never covers anything.
-   Kept to one short line so Start stays close. */
+/* Hint bubbles float above the thing they point at (wrap both in .tip-anchor), so they never push the layout around. */
 .tip-anchor { position: relative; display: flex; flex-direction: column; }
-.tip { position: relative; margin-bottom: 12px; background: var(--sand); border-radius: var(--r-md); padding: 10px 8px 10px 14px; display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; font-size: 15px; animation: fade .4s ease both; }
+.tip { position: absolute; left: 0; right: 0; bottom: calc(100% + 12px); z-index: 5; box-shadow: 0 8px 24px rgba(0,0,0,.28); background: var(--sand); border-radius: var(--r-md); padding: 10px 8px 10px 14px; display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; font-size: 15px; animation: fade .4s ease both; }
 .tip::after { content: ""; position: absolute; left: 50%; bottom: -8px; transform: translateX(-50%); border: 8px solid transparent; border-bottom: 0; border-top-color: var(--sand); }
 .tip .link { flex: none; padding: 4px 6px; font-size: 14px; }
 .btn.glow { animation: glow-btn 2.4s ease-in-out 3; }
