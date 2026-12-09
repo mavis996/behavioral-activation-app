@@ -13,7 +13,12 @@ V.home = () => {
       <button class="plus-big" data-go="add" aria-label="Add one small thing">${I.plus}</button>
     </div>`;
   } else {
-    body = `<h1>Today's small things</h1>
+    // One line of guidance where people land. Nothing extra once everything is done.
+    const open = tasks.filter(t => t.steps.some(s => !s.done));
+    const guide = !open.length ? ""
+      : open.some(isStarted) ? "Do the next small step below, or add your own."
+      : "Start with the small thing below, or add your own.";
+    body = `<div class="stack" style="gap:6px"><h1>Today's small things</h1>${guide ? `<p class="muted guide">${guide}</p>` : ""}</div>
     <div class="stack" style="gap:16px">${tasks.map(taskCard).join("")}</div>
     <button class="btn btn-soft" data-go="add">${I.plus.replace("<svg", '<svg width="20" height="20"')}Add one small thing</button>`;
   }
@@ -35,7 +40,7 @@ function taskCard(t) {
       </div>
       ${isStarted(t)
         ? `<button class="btn btn-primary" data-act="homeCheck" data-task="${t.id}" data-step="${next.id}">${I.check.replace("<svg", '<svg width="22" height="22"')}I did this step</button>`
-        : `<button class="btn btn-primary" data-act="start" data-task="${t.id}">Start</button>`}
+        : `${showStartTip(t) ? startTip : ""}<button class="btn btn-primary ${showStartTip(t) ? "glow" : ""}" data-act="start" data-task="${t.id}">Start</button>`}
       <div class="quiet-links">
         ${t.steps.filter(x => !x.done).length > 1 ? `<button class="link" data-act="skip" data-task="${t.id}" data-step="${next.id}">Show me a different step</button>` : "<span></span>"}
         <button class="link" data-act="open" data-task="${t.id}">See all steps</button>
@@ -57,6 +62,18 @@ SHEETS.how = () => `<div class="sheet-bg" data-act="closeSheet"><div class="shee
 
 function findTask(id) { return S.tasks.find(t => t.id === +id); }
 
+/* First visit only: a small bubble pointing at Start on the first task that hasn't started.
+   Gone for good once they tap Start or "Got it", or if they've used the app before. */
+const usedBefore = () => S.finished.length > 0 || S.tasks.some(isStarted);
+function showStartTip(t) {
+  if (S.tips.start || usedBefore()) return false;
+  return t === S.tasks.find(x => !isStarted(x) && x.steps.some(s => !s.done));
+}
+const startTip = `<div class="tip" role="note">
+    <p>When you're ready, tap <b>Start</b>. It begins with one tiny step, and you can stop anytime.</p>
+    <button class="link" data-act="tipDone">Got it</button>
+  </div>`;
+
 /* Tapping Start: an optional "before" mood. Closing the sheet leaves the task as it was. */
 SHEETS.startMood = () => `<div class="sheet-bg" data-act="closeSheet"><div class="sheet" role="dialog" aria-label="Before you start">
     <h2>Before you start, how do you feel?</h2>
@@ -67,7 +84,8 @@ SHEETS.startMood = () => `<div class="sheet-bg" data-act="closeSheet"><div class
 
 Object.assign(ACT, {
   how() { S.sheet = "how"; render(); },
-  start(e, el) { S.startTask = +el.dataset.task; S.sheet = "startMood"; render(); },
+  start(e, el) { S.tips.start = true; S.startTask = +el.dataset.task; S.sheet = "startMood"; render(); },
+  tipDone() { S.tips.start = true; render(); },
   startMood(e, el) {
     const t = findTask(S.startTask); if (!t) return;
     startTask(t, +el.dataset.v);

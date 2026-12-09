@@ -13,7 +13,7 @@ Out of the box the app uses built-in example steps. To get real AI steps, set up
 ## What's in it
 
 - Opening screen that gives 3–5 pixels for opening the app (once a day)
-- Home with "Today's small things" and the next small step
+- Home with "Today's small things", one line of guidance under the title, and the next small step. The first time someone opens the app, a small hint points at the Start button on the first task
 - Add a task by typing or with a simulated voice screen
 - Split screen: break a task into steps, tap "Smaller!" to break them down further, "Bigger" to go back
 - When a task is too vague to break down (like "hydrate"), the AI says it isn't sure and asks what you mean, with a few guesses to tap, a box to say it your way, or "Just give me some steps"

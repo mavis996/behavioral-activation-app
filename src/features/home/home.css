@@ -2,6 +2,14 @@
 .task-title { font-family: var(--display); font-size: 21px; text-align: left; line-height: 1.25; }
 .next-step { background: var(--leaf-soft); border-radius: var(--r-md); padding: 16px 18px; display: flex; flex-direction: column; gap: 4px; }
 .next-step .text { font-size: 20px; font-weight: 500; }
+.guide { font-size: 16px; }
+
+/* First-visit hint above Start, with a little arrow pointing down at it */
+.tip { position: relative; background: var(--sand); border-radius: var(--r-md); padding: 12px 14px 8px; display: flex; flex-direction: column; gap: 2px; font-size: 15px; margin-bottom: 6px; animation: fade .4s ease both; }
+.tip::after { content: ""; position: absolute; left: 50%; bottom: -8px; transform: translateX(-50%); border: 8px solid transparent; border-bottom: 0; border-top-color: var(--sand); }
+.tip .link { align-self: flex-end; padding: 4px 2px; font-size: 14px; }
+.btn.glow { animation: glow-btn 2.4s ease-in-out 3; }
+@keyframes glow-btn { 0%, 100% { box-shadow: 0 0 0 0 transparent; } 50% { box-shadow: 0 0 0 6px var(--leaf-soft); } }
 .quiet-links { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .quiet-links .link { padding: 6px 2px; font-size: 14px; }
 
