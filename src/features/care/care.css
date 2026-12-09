@@ -6,3 +6,8 @@
 .care-tile.did { background: var(--leaf-soft); border-color: transparent; }
 .care-tile.did svg { color: var(--leaf); }
 .care-tile small { display: block; font-weight: 400; color: var(--muted); font-size: 12px; }
+/* "Did you do it?" sheet after tapping a tile */
+.care-ask { align-items: center; text-align: center; }
+.care-ask-icon { width: 56px; height: 56px; border-radius: 50%; background: var(--leaf-soft); color: var(--clay); display: grid; place-items: center; }
+.care-ask-icon svg { width: 30px; height: 30px; }
+.care-ask .btn-primary { align-self: stretch; }

@@ -46,6 +46,7 @@
 /* Pixel counter (after a step, gallery) */
 .px-count { display: flex; align-items: center; gap: 10px; background: var(--leaf-soft); padding: 14px 16px; border-radius: var(--r-md); font-size: 15px; }
 .px-count .dot { width: 14px; height: 14px; border-radius: 4px; background: var(--clay); flex: none; }
+.gallery-hint { text-align: center; margin: 0; }
 
 /* Nav */
 .nav { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; /* as many equal columns as visible buttons */ padding: 8px 12px 10px; background: var(--surface); border-top: 1px solid var(--line); }
