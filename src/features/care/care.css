@@ -1,8 +1,8 @@
-/* Basic care tiles ("Taking care of you" on Home). */
-.care { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.care-tile { display: flex; align-items: center; gap: 10px; padding: 12px 14px; min-height: 66px; border-radius: var(--r-md); background: var(--surface); border: 1px solid var(--line); text-align: left; font-size: 15px; font-weight: 500; line-height: 1.25; }
-.care-tile > span { min-width: 0; }
-.care-tile svg { flex: none; width: 26px; height: 26px; color: var(--clay); }
-.care-tile.did { background: var(--leaf-soft); border-color: transparent; }
-.care-tile.did svg { color: var(--leaf); }
-.care-tile small { display: block; font-weight: 400; color: var(--muted); font-size: 12px; }
+/* Basic care ("Taking care of you" near the top of Home): small pills, one tap each. */
+.care-row { display: flex; flex-direction: column; gap: 8px; }
+.care-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.care { display: flex; flex-wrap: wrap; gap: 8px; }
+.care-pill { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 8px 14px 8px 11px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); font-size: 14px; font-weight: 500; line-height: 1.2; }
+.care-pill svg { flex: none; width: 18px; height: 18px; color: var(--clay); }
+.care-pill.did { background: var(--leaf-soft); border-color: transparent; }
+.care-pill.did svg { color: var(--leaf); }

@@ -11,7 +11,7 @@ V.home = () => {
   const doneLine = n ? `<button class="done-line" data-act="doneList">${I.leaf}<span>${n} small thing${n === 1 ? "" : "s"} done today</span><span class="chev" aria-hidden="true">›</span></button>` : "";
   let body;
   if (!tasks.length) {
-    body = `${doneLine}<div class="empty">
+    body = `${doneLine}${careSection()}<div class="empty">
       <h1>Nothing here yet.</h1>
       <p class="muted">Want to add one small thing?</p>
       <button class="plus-big" data-go="add" aria-label="Add one small thing">${I.plus}</button>
@@ -23,11 +23,12 @@ V.home = () => {
       : open.some(isStarted) ? "Do the next small step below, or add your own."
       : "Start with the small thing below, or add your own.";
     body = `<div class="stack" style="gap:6px"><h1>Today's small things</h1>${guide ? `<p class="muted guide">${guide}</p>` : ""}${doneLine}</div>
+    ${careSection()}
     <div class="stack" style="gap:16px">${orderedTasks().map(taskCard).join("")}</div>
     <button class="btn btn-soft" data-go="add">${I.plus.replace("<svg", '<svg width="20" height="20"')}Add one small thing</button>`;
   }
   return topbar(`<button class="icon-btn" data-act="how" aria-label="How ${APP_NAME} works">?</button>`) +
-    `<div class="screen">${body}${careSection()}</div>`;
+    `<div class="screen">${body}</div>`;
 };
 
 /* The full list of what they did today, from the line at the top of Home. */
