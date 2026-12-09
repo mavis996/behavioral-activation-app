@@ -1,6 +1,6 @@
-# Behavioral activation app (prototype)
+# Bit by Bit (prototype)
 
-_Name not decided yet._
+_Working name. To change it in the app, edit `APP_NAME` in `src/core/app.js` and the `<title>` in `index.html`._
 
 A clickable, mobile-first prototype of a gentle behavioral-activation app. It helps people with low energy do everyday things by breaking tasks into very small steps.
 
