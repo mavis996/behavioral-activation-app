@@ -89,7 +89,10 @@ function stepScreen(l) {
       <h1>${esc(l.text)}</h1>
       <p class="muted">${care ? "That counts." : "That counts. You can stop here. The next step will wait."}</p>
     </div>
-    ${l.next ? `<div class="next-step"><span class="label">Next small step, if you like</span><span class="text">${esc(l.next)}</span></div>` : ""}
+    ${l.next ? `<button class="next-step next-tap" data-act="homeCheck" data-task="${l.taskId}" data-step="${l.nextId}" aria-label="I did this step too: ${esc(l.next)}">
+        <span class="next-body"><span class="label">Next small step, if you like</span><span class="text">${esc(l.next)}</span><span class="small muted">Tap when you've done it</span></span>
+        <span class="next-check" aria-hidden="true">${I.check}</span>
+      </button>` : ""}
     <section class="stack" style="gap:12px">${afterActions(!care, false)}</section>
   </div>`;
 }

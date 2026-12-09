@@ -5,6 +5,13 @@
 .step-mark { align-self: center; width: 72px; height: 72px; border-radius: 50%; background: var(--leaf-soft); color: var(--leaf); display: grid; place-items: center; }
 .step-mark svg { width: 34px; height: 34px; }
 .after-step h1 { font-size: 24px; }
+/* The next step can be checked off right here. */
+.next-tap { width: 100%; flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; text-align: left; transition: transform .15s ease; }
+.next-tap:active { transform: scale(.98); }
+.next-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.next-check { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--leaf); color: var(--leaf); display: grid; place-items: center; }
+.next-check svg { width: 20px; height: 20px; opacity: .35; }
+.next-tap:hover .next-check svg, .next-tap:focus-visible .next-check svg { opacity: 1; }
 
 /* After a whole task: its own moment, on a soft leaf wash, with a flower in bloom. */
 .after-finish { background: linear-gradient(180deg, var(--leaf-soft) 0%, var(--bg) 45%); }
