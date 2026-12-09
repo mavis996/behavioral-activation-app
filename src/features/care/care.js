@@ -12,12 +12,19 @@ const BASICS = [
   { k: "air", tile: "Fresh air", did: "Got some fresh air", icon: careIcon('<path d="M3 9h11a3 3 0 1 0-3-3M3 15h14a3 3 0 1 1-3 3M3 12h7"/>') },
 ];
 
+/* Shown once, the first time the pills appear (right after the first finished task). */
+const careTip = `<div class="tip" role="note">
+    <p><b>New:</b> tiny things count too. Tap one when you've done it.</p>
+    <button class="link" data-act="careTipDone">Got it</button>
+  </div>`;
+
 /* Rendered near the top of Home, above the task cards, as small pills so it's always in view. */
 function careSection() {
   const items = BASICS.filter(b => S.settings.basics.includes(b.k));
   if (!items.length) return "";
   return `<section class="care-row" aria-label="Taking care of you">
     <p class="care-head"><span class="label">Taking care of you</span><span class="small muted">Tap one if you did it</span></p>
+    ${S.tips.care || S.sheet ? "" : careTip /* wait until any sheet (like the Gallery intro) is closed */}
     <div class="care">${items.map(b => {
       const did = S.careDone[b.k];
       return `<button class="care-pill ${did ? "did" : ""}" data-act="care" data-k="${b.k}" aria-label="${b.tile}${did ? ", done today" : ""}">${did ? I.check : b.icon}<span>${b.tile}</span></button>`;
