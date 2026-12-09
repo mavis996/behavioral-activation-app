@@ -75,7 +75,7 @@ function taskCard(t) {
       </button>`;
   const title = `<button class="task-title" data-act="open" data-task="${t.id}">${esc(t.title)}</button>`;
   return `<article class="card${next || resting ? "" : " card-done"}">
-    ${t.suggested ? `<span class="label">${t.why ? "Something that helped you before" : "A gentle suggestion"}</span>` : ""}
+    ${t.suggested ? `<span class="label">Something that helped you before</span>` : ""}
     ${next || resting ? title : `<div class="task-title-row">${title}<span class="done-check" aria-label="Done">${I.check}</span></div>`}
     ${t.suggested && t.why ? `<p class="small muted">${esc(t.why)}</p>` : ""}
     ${t.suggested && !isStarted(t) ? `<button class="link suggest-other" data-act="suggestOther">Suggest something else</button>` : ""}
