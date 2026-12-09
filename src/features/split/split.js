@@ -1,7 +1,7 @@
 /* ---------- Split ----------
    A task broken into steps: check them off, edit/remove/replace one,
    "Smaller!" to break them down further, "Bigger" to undo.
-   Used both for a new task (Save to today) and an existing one (See all steps).
+   Used both for a new task (Save to today) and an existing one (tapping the next-step box).
    Before showing steps for a new task, the AI may stop to ask:
      - vague ("eat", "hydrate"): it can't tell what they mean, so it offers guesses (askScreen)
      - big ("make a game", "write an essay"): it knows what they mean but asks a few

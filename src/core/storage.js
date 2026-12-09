@@ -26,7 +26,8 @@ function loadState() {
   const defaults = S.settings;
   KEEP.forEach(k => { if (k in data) S[k] = data[k]; });
   S.settings = { ...defaults, ...data.settings }; // keep defaults for settings added later
-  S.tips = { start: false, ...S.tips };
+  // Saved before the care tip existed: skip it if they've already seen the pills.
+  S.tips = { start: false, care: !!(data.finished && data.finished.length), ...S.tips };
   S.suggest = { offDay: null, skipDay: null, skip: 0, ...S.suggest };
   S.plan = { ...S.plan };
   if (data.art) S.art = upgradeArt(unpackArt(data.art));

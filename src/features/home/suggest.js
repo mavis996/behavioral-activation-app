@@ -1,21 +1,12 @@
 /* ---------- Today's suggestion ----------
-   One suggested task on Home.
-   - Starter ("A gentle suggestion"): a short rotating list. It skips anything that matches a
-     "Taking care of you" tile that's switched on, and anything they already have on their list.
-   - Personal ("Something that helped you before"): only when Learning is on, and only once there
-     are at least MIN_PAIRS finished tasks with a before and after mood. It picks from the tasks that
-     lifted their mood most, never one that was followed by feeling worse, and says why.
-     It reuses the steps they actually did. Worked out on this phone; nothing is sent anywhere.
+   One suggested task on Home, "Something that helped you before". It only appears once the app
+   has learned what helps: Learning is on and there are at least MIN_PAIRS finished tasks with a
+   before and after mood. Until then there is no suggestion at all. It picks from the tasks that
+   lifted their mood most, never one that was followed by feeling worse, skips anything already on
+   their list, and says why. It reuses the steps they actually did. Worked out on this phone;
+   nothing is sent anywhere.
    A new suggestion is picked each day. One they've started stays until it's done. */
 
-const STARTERS = [
-  { title: "Tidy one small spot" },
-  { title: "Go for a short walk", care: "air" },
-  { title: "Reply to one message" },
-  { title: "Drink some water", care: "water" },
-  { title: "Eat something small", care: "food" },
-  { title: "Brush your teeth", care: "teeth" },
-];
 const MIN_PAIRS = 3;
 const dayNum = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5);
 const sameTitle = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
@@ -45,9 +36,7 @@ function personalPicks() {
 function pickSuggestion() {
   const own = S.tasks.filter(t => !t.suggested && t.steps.some(s => !s.done));
   const free = c => !own.some(t => sameTitle(t.title, c.title));
-  const personal = personalPicks().filter(free);
-  const list = personal.length ? personal
-    : STARTERS.filter(c => !(c.care && S.settings.basics.includes(c.care))).filter(free);
+  const list = personalPicks().filter(free);
   if (!list.length) return null;
   const skip = S.suggest.skipDay === dayNum() ? S.suggest.skip : 0;
   return list[(dayNum() + skip) % list.length];
