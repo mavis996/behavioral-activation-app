@@ -62,4 +62,5 @@
 .sheet { width: 100%; background: var(--surface); border-radius: 28px 28px 0 0; padding: 26px 24px 28px; display: flex; flex-direction: column; gap: 16px; }
 
 /* Toast */
-.toast { position: absolute; left: 50%; bottom: 96px; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 12px 20px; border-radius: 999px; font-size: 15px; z-index: 30; max-width: calc(100% - 40px); text-align: center; animation: fade .3s ease both; }
+/* Centered with margins, not a transform: the fade animation sets its own transform. */
+.toast { position: absolute; left: 20px; right: 20px; margin-inline: auto; width: fit-content; bottom: 96px; background: var(--ink); color: var(--bg); padding: 12px 20px; border-radius: 999px; font-size: 15px; z-index: 30; text-align: center; animation: fade .3s ease both; }

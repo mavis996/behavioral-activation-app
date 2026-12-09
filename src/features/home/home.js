@@ -131,10 +131,9 @@ Object.assign(ACT, {
     startTask(t);
     s.done = true; recordDone(s.text, t.title, t.id);
     if (t.steps.every(x => x.done)) { finishTask(t); return; }
-    // One step: the calm moment and its pixels, no mood question.
-    const next = nextStep(t);
-    S.last = { text: s.text, next: next && next.text, nextId: next && next.id, taskId: t.id, kind: "step" };
-    S.afterStage = "art"; S.mood = null; go("after");
+    // One step: a passing note on Home, no full screen. The card moves on to the next step.
+    toast(isLearning() ? "One step done. That counts." : "One step done. +3 pixels for your artwork.");
+    if (S.view === "home") render(); else go("home");
   },
   skip(e, el) {
     const t = findTask(el.dataset.task), s = t.steps.find(x => x.id === +el.dataset.step);
