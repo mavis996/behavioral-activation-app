@@ -7,7 +7,7 @@
 .brand-name { font-family: var(--display); font-size: 18px; white-space: nowrap; }
 @media (max-width: 359px) { .brand-name { display: none; } } /* very narrow phones: keep room for the help buttons */
 .topbar .right { display: flex; gap: 8px; align-items: center; }
-.help-pill { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; background: var(--sand); color: var(--ink); font-size: 14px; font-weight: 500; }
+.help-pill { display: inline-flex; align-items: center; gap: 6px; flex: none; white-space: nowrap; padding: 8px 14px; border-radius: 999px; background: var(--sand); color: var(--ink); font-size: 14px; font-weight: 500; }
 .help-pill svg { width: 16px; height: 16px; color: var(--clay); }
 .icon-btn { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); border: 1px solid var(--line); color: var(--muted); font-weight: 600; }
 .back { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 15px; padding: 8px 4px; align-self: flex-start; }
@@ -46,6 +46,7 @@
 /* Pixel counter (after a step, gallery) */
 .px-count { display: flex; align-items: center; gap: 10px; background: var(--leaf-soft); padding: 14px 16px; border-radius: var(--r-md); font-size: 15px; }
 .px-count .dot { width: 14px; height: 14px; border-radius: 4px; background: var(--clay); flex: none; }
+.gallery-hint { text-align: center; margin: 0; }
 
 /* Nav */
 .nav { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; /* as many equal columns as visible buttons */ padding: 8px 12px 10px; background: var(--surface); border-top: 1px solid var(--line); }

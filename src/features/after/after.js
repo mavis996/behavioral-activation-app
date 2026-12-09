@@ -79,13 +79,14 @@ const BLOOM = `<svg viewBox="0 0 200 150" aria-hidden="true">
     `<circle cx="${x}" cy="${y}" r="6" style="fill:var(--leaf)"/>`).join("")}
 </svg>`;
 
-/* The pixels and the way on: shown after any step, care tile or finished task (once the mood is answered). */
+/* The pixels and the way on: shown after any step, care tile or finished task (once the mood is answered).
+   The artwork is mentioned, never pushed: the only button goes back home. */
 const pixelsLine = () => `You have <b>${S.pixels}</b> pixel${S.pixels === 1 ? "" : "s"} for your artwork.`;
-const afterActions = (homeFirst, withCount = true) => `
+const galleryHint = `<p class="small muted gallery-hint">You can add pixels to your artwork in Gallery whenever you like.</p>`;
+const afterActions = (withCount = true) => `
   ${withCount ? `<div class="px-count"><span class="dot"></span><span>${pixelsLine()}</span></div>` : ""}
-  ${homeFirst
-    ? `<button class="btn btn-primary" data-go="home">Back home</button><button class="btn btn-soft" data-go="gallery">Add to my artwork</button>`
-    : `<button class="btn btn-earth" data-go="gallery">Add to my artwork</button><button class="btn btn-soft" data-go="home">Back home</button>`}`;
+  ${galleryHint}
+  <button class="btn btn-primary" data-go="home">Back home</button>`;
 
 V.after = () => {
   const l = S.last || { text: "" };
@@ -110,7 +111,7 @@ function stepScreen(l) {
         <span class="next-body"><span class="label">Next small step, if you like</span><span class="text">${esc(l.next)}</span><span class="small muted">Tap when you've done it</span></span>
         <span class="next-check" aria-hidden="true">${I.check}</span>
       </button>` : ""}
-    <section class="stack" style="gap:12px">${art ? afterActions(!care, false) : `<button class="btn btn-primary" data-go="home">Back home</button>`}</section>
+    <section class="stack" style="gap:12px">${art ? afterActions(false) : `<button class="btn btn-primary" data-go="home">Back home</button>`}</section>
   </div>`;
 }
 
@@ -147,7 +148,7 @@ function finishedScreen(l) {
     lower = `<section class="card fade-in" style="gap:16px">
       ${S.mood !== null ? `<p class="muted">Thanks for telling me.</p>` : ""}
       ${pair}
-      ${l.first ? `<button class="btn btn-primary" data-act="firstHome">Back home</button>` : afterActions(false)}
+      ${l.first ? `<button class="btn btn-primary" data-act="firstHome">Back home</button>` : afterActions()}
     </section>`;
   }
   return `<div class="screen after-finish">

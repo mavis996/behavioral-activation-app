@@ -1,7 +1,7 @@
 /* ---------- Split ----------
    A task broken into steps: check them off, edit/remove/replace one,
    "Smaller!" to break them down further, "Bigger" to undo.
-   Used both for a new task (Save to today) and an existing one (See all steps).
+   Used both for a new task (Save to today) and an existing one (tapping the next-step box).
    If the AI can't tell what a new task means (e.g. "hydrate"), the screen first asks
    a clarifying question with tappable guesses (askCard) instead of showing steps.
    The step suggestions come from splitter.js (live AI if set up, canned steps otherwise). */

@@ -2,6 +2,22 @@
 .task-title { font-family: var(--display); font-size: 21px; text-align: left; line-height: 1.25; }
 .next-step { background: var(--leaf-soft); border-radius: var(--r-md); padding: 16px 18px; display: flex; flex-direction: column; gap: 4px; }
 .next-step .text { font-size: 20px; font-weight: 500; }
+/* The next-step box doubles as the way into the full step list */
+.next-step-link { flex-direction: row; align-items: center; gap: 12px; text-align: left; width: 100%; color: inherit; }
+.next-step-body { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.next-step-link .chev { flex: none; display: grid; color: var(--leaf); }
+.next-step-link .chev svg { width: 22px; height: 22px; }
+.next-step-link:active { transform: scale(.99); }
+/* A task that's done for today: a compact card with a check by the title */
+.card-done { padding: 16px 18px; gap: 10px; }
+.task-title-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.done-check { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--leaf); color: var(--on-leaf); display: grid; place-items: center; }
+.done-check svg { width: 16px; height: 16px; }
+.done-box { padding: 10px 16px; }
+.done-box .text { font-size: 16px; }
+/* Every step left was skipped today: the task rests until tomorrow */
+.rest-box { align-items: flex-start; }
+.rest-box .link { align-self: flex-start; font-size: 14px; padding: 4px 0 0; }
 .guide { font-size: 16px; }
 
 /* First-visit hint above Start, with a little arrow pointing down at it */
@@ -12,8 +28,10 @@
 .tip .link { align-self: flex-end; padding: 4px 2px; font-size: 14px; }
 .btn.glow { animation: glow-btn 2.4s ease-in-out 3; }
 @keyframes glow-btn { 0%, 100% { box-shadow: 0 0 0 0 transparent; } 50% { box-shadow: 0 0 0 6px var(--leaf-soft); } }
-.quiet-links { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-.quiet-links .link { padding: 6px 2px; font-size: 14px; }
+/* A quieter Skip, then Start (or "I did this step"), on one row */
+.action-row { display: flex; gap: 10px; }
+.action-row .btn-primary { flex: 1; min-width: 0; padding-inline: 14px; white-space: nowrap; }
+.btn-skip { width: auto; flex: none; padding: 14px 14px; gap: 6px; font-size: 15px; color: var(--muted); }
 
 /* Done list */
 .done-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
