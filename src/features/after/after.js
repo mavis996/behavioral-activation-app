@@ -60,7 +60,7 @@ function finishTask(t) {
 function logFinish(t, after, words = []) {
   if (after != null) (t.mood ||= {}).after = { v: after, at: Date.now(), words: [...words] };
   const b = t.mood && t.mood.before;
-  S.finished.push({ id: t.id, title: t.title, before: b ? b.v : null, after,
+  S.finished.push({ id: t.id, title: t.title, steps: t.steps.map(s => s.text), before: b ? b.v : null, after,
     beforeWords: b && b.words ? b.words : [], afterWords: after != null ? [...words] : [], at: Date.now() });
 }
 /* The newest before/after pair for a task id, from the task itself or the log. */
