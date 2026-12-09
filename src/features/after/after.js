@@ -2,51 +2,66 @@
    Mood is asked at most twice per task, and both are optional:
      - when they tap "Start" on a task (SHEETS.startMood, from features/home)
      - when the task's last step is done (the "mood" stage of V.after)
-   The pair is kept on the task (t.mood = { before, after }, each { v, at }) and in S.finished,
+   Each answer is a face (0 very low … 5 good) and, after the face, optional words (tired, calm…).
+   The pair is kept on the task (t.mood = { before, after }, each { v, at, words }) and in S.finished,
    a log that outlives the task, so the pixel notes and "What helps you" can show the change.
    A single step or a care tile gets the calm moment and its pixels, with no mood question. */
 
 const face = (i, size = 40) => {
-  const curve = 26 + (i - 2) * 3.2;
-  const tint = ["var(--line)", "var(--sand)", "var(--sand)", "var(--leaf-soft)", "var(--leaf-soft)"][i];
-  return `<svg viewBox="0 0 40 40" width="${size}" height="${size}" aria-hidden="true"><circle cx="20" cy="20" r="18" style="fill:${tint}"/><circle cx="14.5" cy="17" r="2" style="fill:var(--ink)"/><circle cx="25.5" cy="17" r="2" style="fill:var(--ink)"/><path d="M13 26 Q20 ${curve} 27 26" style="stroke:var(--ink);stroke-width:2;fill:none;stroke-linecap:round"/></svg>`;
+  const curve = 26 + (i - 2.5) * 2.8;
+  const tint = ["var(--line)", "var(--sand)", "var(--sand)", "var(--leaf-soft)", "var(--leaf-soft)", "var(--leaf-soft)"][i];
+  const cheeks = i === 5 ? `<circle cx="11" cy="23" r="2.6" style="fill:var(--clay);opacity:.35"/><circle cx="29" cy="23" r="2.6" style="fill:var(--clay);opacity:.35"/>` : "";
+  return `<svg viewBox="0 0 40 40" width="${size}" height="${size}" aria-hidden="true"><circle cx="20" cy="20" r="18" style="fill:${tint}"/>${cheeks}<circle cx="14.5" cy="17" r="2" style="fill:var(--ink)"/><circle cx="25.5" cy="17" r="2" style="fill:var(--ink)"/><path d="M13 26 Q20 ${curve} 27 26" style="stroke:var(--ink);stroke-width:2;fill:none;stroke-linecap:round"/></svg>`;
 };
-/* Plain words that work both before and after a task. */
-const MOOD_LABELS = ["very low", "low", "so-so", "fairly okay", "okay"];
+/* Plain words that work both before and after a task. Ratings saved before "good" existed keep their meaning. */
+const MOOD_LABELS = ["very low", "low", "so-so", "fairly okay", "okay", "good"];
+/* Optional words to tap after the face, any number of them. */
+const MOOD_WORDS = ["tired", "anxious", "sad", "numb", "overwhelmed", "calm", "relieved", "hopeful", "proud"];
 
-/* The five faces as buttons. act is the action each face runs; data-v is 0 (very low) to 4 (okay). */
+/* The six faces as buttons. act is the action each face runs; data-v is 0 (very low) to 5 (good). */
 const moodFaces = (act, label, selected = null) => `
   <div class="faces" role="group" aria-label="${label}">
-    ${[0, 1, 2, 3, 4].map(i => `<button class="face" data-act="${act}" data-v="${i}" aria-label="${MOOD_LABELS[i]}" aria-pressed="${selected === i}">${face(i, 52)}</button>`).join("")}
+    ${MOOD_LABELS.map((l, i) => `<button class="face" data-act="${act}" data-v="${i}" aria-label="${l}" aria-pressed="${selected === i}">${face(i, 44)}</button>`).join("")}
   </div>
-  <div class="face-labels"><span>${MOOD_LABELS[0]}</span><span>${MOOD_LABELS[4]}</span></div>`;
+  <div class="face-labels"><span>${MOOD_LABELS[0]}</span><span>${MOOD_LABELS[MOOD_LABELS.length - 1]}</span></div>`;
+
+/* Shown once a face is picked: optional words, then Done. */
+const moodWordsBlock = (doneAct, doneLabel) => `
+  <div class="mood-words fade-in">
+    <p class="small muted">Any words for it? Only if you like.</p>
+    <div class="suggest" role="group" aria-label="Words for how you feel">
+      ${MOOD_WORDS.map(w => `<button class="chip" data-act="moodWord" data-w="${w}" aria-pressed="${S.moodWords.includes(w)}">${w}</button>`).join("")}
+    </div>
+  </div>
+  <button class="btn btn-primary" data-act="${doneAct}">${doneLabel}</button>`;
 
 /* "When you started → Now", for a task with both moods. No judgement either way. */
 function moodPair(before, after) {
-  const side = (v, when) => `<div class="mood-side">${face(v, 44)}<span class="small muted">${when}</span><b>${MOOD_LABELS[v]}</b></div>`;
-  return `<div class="mood-pair" role="img" aria-label="When you started: ${MOOD_LABELS[before]}. Now: ${MOOD_LABELS[after]}.">
+  const side = (m, when) => `<div class="mood-side">${face(m.v, 44)}<span class="small muted">${when}</span><b>${MOOD_LABELS[m.v]}</b>${m.words && m.words.length ? `<span class="small muted">${esc(m.words.join(", "))}</span>` : ""}</div>`;
+  return `<div class="mood-pair" role="img" aria-label="When you started: ${MOOD_LABELS[before.v]}. Now: ${MOOD_LABELS[after.v]}.">
     ${side(before, "When you started")}<span class="mood-arrow" aria-hidden="true">→</span>${side(after, "Now")}
   </div>`;
 }
 
 /* A task counts as started once they tap Start (with or without a mood) or check any step. */
 const isStarted = t => !!(t.startedAt || t.steps.some(s => s.done));
-function startTask(t, before) {
+function startTask(t, before, words = []) {
   if (!t.startedAt) t.startedAt = Date.now();
-  if (before != null) (t.mood ||= {}).before = { v: before, at: Date.now() };
+  if (before != null) (t.mood ||= {}).before = { v: before, at: Date.now(), words: [...words] };
 }
 
 /* The last step is done: go to the calm moment and ask how they feel now. */
 function finishTask(t) {
   t.finishedAt = Date.now();
   S.last = { text: t.title, taskId: t.id, kind: "finish" };
-  S.afterStage = "mood"; S.mood = null; go("after");
+  S.afterStage = "mood"; S.mood = null; S.moodWords = []; go("after");
 }
 /* Keep the finished pair in the log (after is null if they skipped). */
-function logFinish(t, after) {
-  if (after != null) (t.mood ||= {}).after = { v: after, at: Date.now() };
-  const before = t.mood && t.mood.before ? t.mood.before.v : null;
-  S.finished.push({ id: t.id, title: t.title, before, after, at: Date.now() });
+function logFinish(t, after, words = []) {
+  if (after != null) (t.mood ||= {}).after = { v: after, at: Date.now(), words: [...words] };
+  const b = t.mood && t.mood.before;
+  S.finished.push({ id: t.id, title: t.title, before: b ? b.v : null, after,
+    beforeWords: b && b.words ? b.words : [], afterWords: after != null ? [...words] : [], at: Date.now() });
 }
 /* The newest before/after pair for a task id, from the task itself or the log. */
 function moodFor(id) {
@@ -106,10 +121,11 @@ function finishedScreen(l) {
     lower = `<section class="card" style="gap:16px">
       <h2>How do you feel now?</h2>
       ${moodFaces("mood", "How do you feel now?", S.mood)}
+      ${S.mood !== null ? moodWordsBlock("moodDone", "Done") : ""}
       <button class="link" data-act="moodSkip">Skip</button>
     </section>`;
   } else {
-    const pair = t && t.mood && t.mood.before && t.mood.after ? moodPair(t.mood.before.v, t.mood.after.v) : "";
+    const pair = t && t.mood && t.mood.before && t.mood.after ? moodPair(t.mood.before, t.mood.after) : "";
     lower = `<section class="card fade-in" style="gap:16px">
       ${S.mood !== null ? `<p class="muted">Thanks for telling me.</p>` : ""}
       ${pair}
@@ -117,7 +133,7 @@ function finishedScreen(l) {
     </section>`;
   }
   return `<div class="screen after-finish">
-    <div class="bloom fade-in">${BLOOM}</div>
+    <div class="bloom ${S.mood === null ? "fade-in" : ""}">${BLOOM}</div>
     <div class="stack" style="text-align:center; gap:6px">
       <span class="label">Task finished</span>
       <h1>You finished “${esc(t ? t.title : l.text)}”.</h1>
@@ -130,15 +146,21 @@ function finishedScreen(l) {
 }
 
 Object.assign(ACT, {
-  mood(e, el) {
-    const v = +el.dataset.v, t = S.last && S.tasks.find(x => x.id === S.last.taskId);
-    S.mood = v;
-    if (t) logFinish(t, v);
+  // Picking a face shows the optional words; Done saves both.
+  mood(e, el) { S.mood = +el.dataset.v; render(); },
+  moodWord(e, el) {
+    const w = el.dataset.w, a = S.moodWords;
+    a.includes(w) ? a.splice(a.indexOf(w), 1) : a.push(w);
+    el.setAttribute("aria-pressed", a.includes(w)); // update in place, no redraw
+  },
+  moodDone() {
+    const t = S.last && S.tasks.find(x => x.id === S.last.taskId);
+    if (t) logFinish(t, S.mood, S.moodWords);
     S.afterStage = "art"; render();
   },
   moodSkip() {
     const t = S.last && S.tasks.find(x => x.id === S.last.taskId);
     if (t) logFinish(t, null);
-    S.mood = null; S.afterStage = "art"; render();
+    S.mood = null; S.moodWords = []; S.afterStage = "art"; render();
   },
 });
