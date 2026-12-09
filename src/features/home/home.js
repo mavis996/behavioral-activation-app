@@ -55,11 +55,14 @@ function taskCard(t) {
       <div class="quiet-links">
         ${t.steps.filter(x => !x.done).length > 1 ? `<button class="link" data-act="skip" data-task="${t.id}" data-step="${next.id}">Skip this step</button>` : ""}
       </div>`
-    : `<div class="next-step"><span class="text">You did this today.</span><span class="muted small">That's enough. Really.</span></div>
-       <button class="link" data-act="open" data-task="${t.id}" style="align-self:flex-start; padding-left:0">See the steps</button>`;
-  return `<article class="card">
+    : `<button class="next-step next-step-link done-box" data-act="open" data-task="${t.id}" aria-label="You did this today. That's enough. Really. See the steps">
+        <span class="next-step-body"><span class="text">You did this today.</span><span class="muted small">That's enough. Really.</span></span>
+        <span class="chev">${I.chevron}</span>
+      </button>`;
+  const title = `<button class="task-title" data-act="open" data-task="${t.id}">${esc(t.title)}</button>`;
+  return `<article class="card${next ? "" : " card-done"}">
     ${t.suggested ? `<span class="label">A gentle suggestion</span>` : ""}
-    <button class="task-title" data-act="open" data-task="${t.id}">${esc(t.title)}</button>
+    ${next ? title : `<div class="task-title-row">${title}<span class="done-check" aria-label="Done">${I.check}</span></div>`}
     ${doneCount && next ? `<p class="small muted">${I.leaf.replace("<svg", '<svg width="14" height="14" style="vertical-align:-2px;color:var(--leaf)"')} ${doneCount === 1 ? "One step done already." : doneCount + " steps done already."}</p>` : ""}
     ${inner}
   </article>`;
