@@ -31,10 +31,23 @@ function careSection() {
   </section>`;
 }
 
+/* Tapping a tile asks first, so a stray tap doesn't count something they haven't done. */
+SHEETS.careAsk = () => {
+  const b = BASICS.find(x => x.k === S.careAsk);
+  return `<div class="sheet-bg" data-act="closeSheet"><div class="sheet care-ask" role="dialog" aria-label="${esc(b.tile)}">
+    <span class="care-ask-icon">${b.icon}</span>
+    <h2>${esc(b.tile)}</h2>
+    <p class="muted">Tap below once you've done it. Any amount counts.</p>
+    <button class="btn btn-primary" data-act="careYes">${I.check.replace("<svg", '<svg width="22" height="22"')}I did this</button>
+    <button class="link" data-act="closeSheet">Not yet</button>
+  </div></div>`;
+};
+
 Object.assign(ACT, {
-  care(e, el) {
-    S.tips.care = true;
-    const b = BASICS.find(x => x.k === el.dataset.k);
+  care(e, el) { S.tips.care = true; S.careAsk = el.dataset.k; S.sheet = "careAsk"; render(); },
+  careYes() {
+    const b = BASICS.find(x => x.k === S.careAsk);
+    S.sheet = null;
     S.careDone[b.k] = (S.careDone[b.k] || 0) + 1;
     recordDone(b.did, b.tile);
     S.last = { text: b.did, kind: "care" };
