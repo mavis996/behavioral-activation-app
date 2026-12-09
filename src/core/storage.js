@@ -24,7 +24,8 @@ function loadState() {
   try { data = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch { /* blocked or unreadable */ }
   if (!data) return;
   KEEP.forEach(k => { if (k in data) S[k] = data[k]; });
-  S.settings = { ...S.settings, ...data.settings }; // keep defaults for settings added later
+  S.settings = { ...S.settings, ...data.settings };
+  S.tips = { care: !!(data.finished && data.finished.length), ...data.tips }; // saved before the care tip existed: skip it if they've already seen the tiles // keep defaults for settings added later
   if (data.art) S.art = upgradeArt(unpackArt(data.art));
   if (data.collection) S.collection = data.collection.map(a => upgradeArt(unpackArt(a)));
   if (data.day !== dayKey()) { S.doneLog = []; S.careDone = {}; }

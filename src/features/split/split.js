@@ -134,7 +134,7 @@ Object.assign(ACT, {
       recordDone(s.text, d.title, d.id);
       // A saved task whose last step just got checked: finish it (with the "after" mood).
       if (!d.isNew && d.steps.every(x => x.done)) { finishTask(d); return; }
-      toast("That counts. 3 pixels for your artwork.");
+      toast(isLearning() ? "That counts." : "That counts. 3 pixels for your artwork.");
     }
     else {
       const k = S.doneLog.map(d => d.text).lastIndexOf(s.text);

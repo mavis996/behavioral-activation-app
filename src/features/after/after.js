@@ -39,7 +39,7 @@ function startTask(t, before) {
 /* The last step is done: go to the calm moment and ask how they feel now. */
 function finishTask(t) {
   t.finishedAt = Date.now();
-  S.last = { text: t.title, taskId: t.id, kind: "finish" };
+  S.last = { text: t.title, taskId: t.id, kind: "finish", first: isLearning() };
   S.afterStage = "mood"; S.mood = null; go("after");
 }
 /* Keep the finished pair in the log (after is null if they skipped). */
@@ -81,7 +81,9 @@ V.after = () => {
    The pixel count sits quietly in the top corner, so the focus stays on the task. */
 function stepScreen(l) {
   const care = l.kind === "care";
-  return `<p class="px-corner"><span class="dot" aria-hidden="true"></span><span>${pixelsLine()}</span></p>
+  // Before the first finished task there is no artwork yet: no pixel count, just "Back home".
+  const art = !isLearning();
+  return `${art ? `<p class="px-corner"><span class="dot" aria-hidden="true"></span><span>${pixelsLine()}</span></p>` : ""}
   <div class="screen center after-step">
     <div class="step-mark fade-in" aria-hidden="true">${I.check}</div>
     <div class="stack" style="text-align:center; gap:6px">
@@ -93,9 +95,25 @@ function stepScreen(l) {
         <span class="next-body"><span class="label">Next small step, if you like</span><span class="text">${esc(l.next)}</span><span class="small muted">Tap when you've done it</span></span>
         <span class="next-check" aria-hidden="true">${I.check}</span>
       </button>` : ""}
-    <section class="stack" style="gap:12px">${afterActions(!care, false)}</section>
+    <section class="stack" style="gap:12px">${art ? afterActions(!care, false) : `<button class="btn btn-primary" data-go="home">Back home</button>`}</section>
   </div>`;
 }
+
+/* After the very first finished task: "Back home" opens a sheet over Home that points out the new
+   Gallery button in the bottom bar (hidden until now, see core/render.js). */
+const navIcon = k => $nav.querySelector(`[data-go="${k}"] svg`).outerHTML;
+SHEETS.galleryIntro = () => `<div class="sheet-bg" data-act="closeSheet"><div class="sheet" role="dialog" aria-label="A new button: Gallery">
+    <div class="nav-demo" aria-hidden="true">
+      <span>${navIcon("home")}Home</span>
+      <span class="new">${navIcon("gallery")}Gallery<b>New</b></span>
+      <span>${navIcon("settings")}Settings</span>
+    </div>
+    <div class="stack" style="gap:6px">
+      <h2>A new button: Gallery</h2>
+      <p class="muted">Each small step you do adds a little to a picture there. Have a look whenever you like.</p>
+    </div>
+    <button class="btn btn-primary" data-act="closeSheet">Okay</button>
+  </div></div>`;
 
 /* The whole task: its own moment, the steps they did, then the mood and the before/after pair. */
 function finishedScreen(l) {
@@ -113,7 +131,7 @@ function finishedScreen(l) {
     lower = `<section class="card fade-in" style="gap:16px">
       ${S.mood !== null ? `<p class="muted">Thanks for telling me.</p>` : ""}
       ${pair}
-      ${afterActions(false)}
+      ${l.first ? `<button class="btn btn-primary" data-act="firstHome">Back home</button>` : afterActions(false)}
     </section>`;
   }
   return `<div class="screen after-finish">
@@ -130,6 +148,7 @@ function finishedScreen(l) {
 }
 
 Object.assign(ACT, {
+  firstHome() { go("home"); S.sheet = "galleryIntro"; render(); },
   mood(e, el) {
     const v = +el.dataset.v, t = S.last && S.tasks.find(x => x.id === S.last.taskId);
     S.mood = v;

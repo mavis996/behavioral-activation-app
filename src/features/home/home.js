@@ -3,15 +3,16 @@
    the "Things you did today" list, and the "How this app works" sheet.
    The "Taking care of you" tiles live in features/care. */
 
+/* Until someone finishes their first task, Home shows only their tasks (or the big plus):
+   no care tiles, no "Things you did today", no "?" button, and no artwork anywhere.
+   Finishing the first task introduces the artwork (features/after) and the care tiles. */
+const isLearning = () => !S.finished.length;
+
 V.home = () => {
   const tasks = S.tasks;
   let body;
   if (!tasks.length) {
-    body = `<div class="empty">
-      <h1>Nothing here yet.</h1>
-      <p class="muted">Want to add one small thing?</p>
-      <button class="plus-big" data-go="add" aria-label="Add one small thing">${I.plus}</button>
-    </div>`;
+    body = emptyHome();
   } else {
     // One line of guidance where people land. Nothing extra once everything is done.
     const open = tasks.filter(t => t.steps.some(s => !s.done));
@@ -22,6 +23,7 @@ V.home = () => {
     <div class="stack" style="gap:16px">${orderedTasks().map(taskCard).join("")}</div>
     <button class="btn btn-soft" data-go="add">${I.plus.replace("<svg", '<svg width="20" height="20"')}Add one small thing</button>`;
   }
+  if (isLearning()) return topbar() + `<div class="screen">${body}</div>`;
   const done = S.doneLog.length ? `<section class="stack" style="gap:10px; margin-top:4px">
       <p class="label">Things you did today</p>
       <ul class="done-list">${S.doneLog.map(d => `<li>${I.leaf}<span>${esc(d.text)}</span></li>`).join("")}</ul>
@@ -29,6 +31,14 @@ V.home = () => {
   return topbar(`<button class="icon-btn" data-act="how" aria-label="How ${APP_NAME} works">?</button>`) +
     `<div class="screen">${body}${careSection()}${done}</div>`;
 };
+
+function emptyHome() {
+  return `<div class="empty">
+      <h1>Nothing here yet.</h1>
+      <p class="muted">Want to add one small thing?</p>
+      <button class="plus-big" data-go="add" aria-label="Add one small thing">${I.plus}</button>
+    </div>`;
+}
 
 function taskCard(t) {
   const next = t.steps.find(s => !s.done);
@@ -40,7 +50,7 @@ function taskCard(t) {
       </div>
       ${isStarted(t)
         ? `<button class="btn btn-primary" data-act="homeCheck" data-task="${t.id}" data-step="${next.id}">${I.check.replace("<svg", '<svg width="22" height="22"')}I did this step</button>`
-        : `${showStartTip(t) ? startTip : ""}<button class="btn btn-primary ${showStartTip(t) ? "glow" : ""}" data-act="start" data-task="${t.id}">Start</button>`}
+        : `<div class="tip-anchor">${showStartTip(t) ? startTip : ""}<button class="btn btn-primary ${showStartTip(t) ? "glow" : ""}" data-act="start" data-task="${t.id}">Start</button></div>`}
       <div class="quiet-links">
         ${t.steps.filter(x => !x.done).length > 1 ? `<button class="link" data-act="skip" data-task="${t.id}" data-step="${next.id}">Show me a different step</button>` : "<span></span>"}
         <button class="link" data-act="open" data-task="${t.id}">See all steps</button>
@@ -93,6 +103,7 @@ Object.assign(ACT, {
   how() { S.sheet = "how"; render(); },
   start(e, el) { S.tips.start = true; S.startTask = +el.dataset.task; S.sheet = "startMood"; render(); },
   tipDone() { S.tips.start = true; render(); },
+  careTipDone() { S.tips.care = true; render(); },
   startMood(e, el) {
     const t = findTask(S.startTask); if (!t) return;
     startTask(t, +el.dataset.v);
