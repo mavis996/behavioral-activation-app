@@ -51,6 +51,7 @@ V.settings = () => {
       <h2>Your privacy</h2>
       <ul class="privacy">
         <li>${I.leaf}<span>Your tasks, moods and artwork are saved only on this phone.</span></li>
+        <li>${I.leaf}<span>Your safety plan is saved only on this phone and is never sent to the AI.</span></li>
         <li>${I.leaf}<span>${AI_URL
           ? "Photos you use for artwork stay on your phone, unless you tap “Try an AI version”. That sends the photo to Google's Gemini."
           : "Photos you use for artwork never leave your phone."}</span></li>
@@ -60,9 +61,15 @@ V.settings = () => {
 
     <section class="card set-group">
       <h2>Someone you trust</h2>
-      <p class="small muted">Optional. Only shown on the “Need help now?” screen.</p>
+      <p class="small muted">Optional. Only shown on the “Need help now?” screen, as part of your safety plan.</p>
       <label class="field" for="cName">Name<input id="cName" data-set="contactName" value="${esc(st.contactName)}" autocomplete="off"></label>
       <label class="field" for="cPhone">Phone<input id="cPhone" data-set="contactPhone" value="${esc(st.contactPhone)}" inputmode="tel" autocomplete="off"></label>
+    </section>
+
+    <section class="card set-group">
+      <h2>My safety plan</h2>
+      <p class="small muted">Six short parts to fill in on a calmer day. It shows on the “Need help now?” screen, stays on this phone, and is never sent to the AI.</p>
+      <button class="btn btn-soft" data-act="planEdit">Open my safety plan</button>
     </section>
 
     <section class="stack" style="gap:8px">

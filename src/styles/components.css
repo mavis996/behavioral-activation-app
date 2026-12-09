@@ -56,6 +56,7 @@
 .nav button[aria-current="page"] svg { fill: var(--leaf-soft); }
 
 /* Overlay sheet */
+.sheet-bg.still { animation: none; }
 .sheet-bg { position: absolute; inset: 0; background: rgba(30,40,30,.35); display: flex; align-items: flex-end; z-index: 20; animation: fade .25s ease both; }
 .sheet { width: 100%; background: var(--surface); border-radius: 28px 28px 0 0; padding: 26px 24px 28px; display: flex; flex-direction: column; gap: 16px; }
 
