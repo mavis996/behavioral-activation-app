@@ -33,3 +33,7 @@
 .ask-form .btn { flex: none; width: 56px; padding: 0; display: grid; place-items: center; }
 .ask-card .chip, .ask-card .text-in { background: var(--bg); }
 .ask-card .text-in { padding: 14px 16px; font-size: 17px; }
+
+/* Big-project screen: a few follow-up questions, each with tappable answers. */
+.big-q { display: flex; flex-direction: column; gap: 8px; }
+.big-q-t { font-family: var(--display); font-size: 19px; line-height: 1.3; }

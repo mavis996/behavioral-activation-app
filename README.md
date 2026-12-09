@@ -42,7 +42,7 @@ Neither layer is perfect, so the "Need help now?" button stays on every main scr
 
 ## AI steps (optional): Supabase + Gemini
 
-`supabase/functions/split-task/index.ts` is a Supabase Edge Function. It keeps the Gemini API key as a Supabase secret and asks Gemini (`gemini-3.5-flash-lite` by default) for steps. It handles three requests: first steps for a new task (or a clarifying question if the task is too vague), "Smaller!", and "This doesn't fit". If the function is missing, slow (over 9 seconds) or returns an error, the app quietly uses the built-in steps.
+`supabase/functions/split-task/index.ts` is a Supabase Edge Function. It keeps the Gemini API key as a Supabase secret and asks Gemini (`gemini-3.5-flash-lite` by default) for steps. It handles three requests: first steps for a new task (or a clarifying question if the task is vague, or a few follow-up questions if it's a big project), "Smaller!", and "This doesn't fit". If the function is missing, slow (over 9 seconds) or returns an error, the app quietly uses the built-in steps.
 
 Set it up in the Supabase dashboard, no CLI needed:
 
