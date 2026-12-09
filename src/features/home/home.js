@@ -106,7 +106,7 @@ Object.assign(ACT, {
     if (t.steps.every(x => x.done)) { finishTask(t); return; }
     // One step: the calm moment and its pixels, no mood question.
     const next = t.steps.find(x => !x.done);
-    S.last = { text: s.text, next: next && next.text, taskId: t.id, kind: "step" };
+    S.last = { text: s.text, next: next && next.text, nextId: next && next.id, taskId: t.id, kind: "step" };
     S.afterStage = "art"; S.mood = null; go("after");
   },
   skip(e, el) {
