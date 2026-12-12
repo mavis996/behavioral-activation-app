@@ -102,10 +102,18 @@ function picColors(key) {
   return picCache[key];
 }
 
-const artN = a => a.custom ? a.custom.n : PIC_N;
-const artBlock = a => a.custom ? (a.custom.block || 1) : BLOCK;
-const artName = a => a.custom ? a.custom.name : PICTURES[a.key].name;
-const cellColor = (a, i) => a.custom ? a.custom.colors[i] : picColors(a.key)[i];
+/* The built-in pictures offered today are the paintings (features/gallery/paintings.js, 64 × 64,
+   4 × 4 blocks). The drawn PICTURES above stay so artworks saved earlier keep working. */
+const paintCache = {};
+function paintColors(key) {
+  if (!paintCache[key]) { const p = PAINTINGS[key]; paintCache[key] = [...p.cells].map(c => p.palette[PAINT_ALPHABET.indexOf(c)]); }
+  return paintCache[key];
+}
+const artN = a => a.custom ? a.custom.n : PAINTINGS[a.key] ? PAINTINGS[a.key].n : PIC_N;
+const artBlock = a => a.custom ? (a.custom.block || 1) : PAINTINGS[a.key] ? PAINTINGS[a.key].block : BLOCK;
+const artName = a => a.custom ? a.custom.name : (PAINTINGS[a.key] || PICTURES[a.key]).name;
+const artCredit = a => !a.custom && PAINTINGS[a.key] ? PAINTINGS[a.key].credit : "";
+const cellColor = (a, i) => a.custom ? a.custom.colors[i] : PAINTINGS[a.key] ? paintColors(a.key)[i] : picColors(a.key)[i];
 
 /* Pixels ("units") are artBlock × artBlock blocks of cells, numbered row by row. */
 const unitsPerSide = a => artN(a) / artBlock(a);

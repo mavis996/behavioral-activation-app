@@ -42,7 +42,7 @@ function titleBlock(a) {
         <button class="btn btn-soft" type="button" data-act="renameCancel" style="flex:1; min-height:50px">Cancel</button></div>
     </form>`;
   return `<div class="row split" style="align-items:flex-end; flex-wrap:nowrap">
-      <div style="min-width:0"><span class="label">Growing now</span><h1 style="overflow-wrap:anywhere">${esc(artName(a))}</h1></div>
+      <div style="min-width:0"><span class="label">Growing now</span><h1 style="overflow-wrap:anywhere">${esc(artName(a))}</h1>${artCredit(a) ? `<p class="small muted">${esc(artCredit(a))}</p>` : ""}</div>
       ${a.custom ? `<div class="art-actions"><button class="link" data-act="rename">Rename</button><button class="link" data-act="deleteArt">Delete</button></div>` : ""}
     </div>`;
 }
@@ -66,6 +66,11 @@ function paintCanvases() {
     const a = c.hasAttribute("data-art") ? S.art : all[+c.dataset.thumb], n = artN(a), x = c.getContext("2d");
     x.clearRect(0, 0, n, n);
     a.placed.forEach(i => { x.fillStyle = cellColor(a, i); x.fillRect(i % n, Math.floor(i / n), 1, 1); });
+  });
+  // Full previews of the built-in paintings in the "Start a new one" sheet.
+  document.querySelectorAll("canvas[data-preview]").forEach(c => {
+    const colors = paintColors(c.dataset.preview), n = c.width, x = c.getContext("2d");
+    colors.forEach((col, i) => { x.fillStyle = col; x.fillRect(i % n, Math.floor(i / n), 1, 1); });
   });
   document.querySelectorAll("canvas[data-paint]").forEach(c => {
     const colors = paintQueue[+c.dataset.paint], n = c.width, x = c.getContext("2d");
@@ -93,7 +98,7 @@ SHEETS.newArt = () => `<div class="sheet-bg" data-act="closeSheet"><div class="s
     <button class="btn btn-earth" data-act="pickPhoto">Choose a photo</button>
     <p class="photo-note">${I.leaf}<span>You'll see a preview first. Your photo stays on this phone${AI_URL ? " unless you choose an AI version" : ""}.</span></p>
     <p class="label">Or pick one of ours</p>
-    <div class="stack">${Object.entries(PICTURES).map(([k, p]) => `<button class="btn btn-soft" data-act="startArt" data-k="${k}">${p.name}</button>`).join("")}</div>
+    <div class="art-picks">${Object.entries(PAINTINGS).map(([k, p]) => `<button class="art-pick" data-act="startArt" data-k="${k}"><canvas width="${p.n}" height="${p.n}" data-preview="${k}" aria-hidden="true"></canvas><span><b>${esc(p.name)}</b><span class="small muted">${esc(p.credit)}</span></span></button>`).join("")}</div>
     <button class="link" data-act="closeSheet">Not now</button></div></div>`;
 
 /* What a placed pixel was for, e.g. "Put on shoes, Tuesday 4:10pm". */

@@ -16,6 +16,11 @@
 /* Own-photo note in the "Start a new one" sheet */
 .art-actions { flex: none; display: flex; gap: 14px; }
 .art-actions .link { padding: 6px 0; }
+/* "Or pick one of ours": a small preview of each painting */
+.art-picks { display: flex; flex-direction: column; gap: 8px; }
+.art-pick { display: flex; align-items: center; gap: 12px; padding: 8px; border-radius: var(--r-md); background: var(--surface); border: 1px solid var(--line); text-align: left; }
+.art-pick canvas { flex: none; width: 56px; height: 56px; border-radius: 8px; image-rendering: pixelated; }
+.art-pick > span { display: flex; flex-direction: column; min-width: 0; }
 .photo-note { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; color: var(--muted); }
 .photo-note svg { flex: none; width: 16px; height: 16px; margin-top: 2px; color: var(--leaf); }
 

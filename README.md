@@ -23,11 +23,23 @@ Out of the box the app uses built-in example steps. To get real AI steps, set up
 - When a task is too vague to break down (like "hydrate"), the AI says it isn't sure and asks what you mean, with a few guesses to tap, a box to say it your way, or "Just give me some steps"
 - A calm moment after each step. Mood is asked only twice per task, both optional: when you tap Start, and when you finish the last step. Each answer is one of six faces (very low, low, so-so, fairly okay, okay, good) and then, if you like, a few words to tap (tired, anxious, sad, numb, overwhelmed, calm, relieved, hopeful, proud). The before/after pair is kept with the task, shown after finishing, in the note when you tap a pixel, and in "What helps you" (which only lists tasks that lifted your mood)
 - "Taking care of you" on Home, as small pills near the top (above the task cards) for basics like water, food and a bathroom break: one tap counts, and you choose which cards show in Settings
-- A pixel-art gallery that only grows, including turning your own photo into a pixel picture (48×48 or 64×64) that fills in as you go. The built-in pictures are 32×32. Each pixel you earn uncovers a block (4×4 for photos, 2×2 for built-ins), so a picture takes 144 or 256 pixels to finish, about the same pace as the old 12×12 and 16×16 ones. You see a preview first. The simple version is made in the browser; if the AI function is set up, you can also tap "Try an AI version" and pick whichever you like. You can name the picture on the preview, and rename or delete it later from the Gallery. Deleting a photo picture gives back the pixels placed on it
+- A pixel-art gallery that only grows, including turning your own photo into a pixel picture (48×48 or 64×64) that fills in as you go. The built-in pictures are 64×64 public-domain landscape paintings (see Picture credits). Each pixel you earn uncovers a 4×4 block, so a picture takes 144 or 256 pixels to finish, about the same pace as the old 12×12 and 16×16 ones. You see a preview first. The simple version is made in the browser; if the AI function is set up, you can also tap "Try an AI version" and pick whichever you like. You can name the picture on the preview, and rename or delete it later from the Gallery. Deleting a photo picture gives back the pixels placed on it
 - Settings for notifications, private learning, a trusted contact, and "Start over" to clear saved data
 - A "Need help now?" screen: urgent help first (988, emergency number), then **My safety plan**, the six core steps of a safety plan in order: warning signs, things I can do on my own, people and places that take my mind off things, people I can ask for help (includes the trusted contact), professionals and crisis lines (includes 988 and the Crisis Text Line), and making my space safer. People fill it in on a calmer day from that screen or from Settings. It is saved only on the phone and never sent to the AI.
 
   > **Before this ships:** the safety plan and help screen wording (`src/features/support/support.js`) is a draft and must be reviewed by a clinician.
+
+## Picture credits
+
+The Gallery's built-in pictures are public-domain paintings from Wikimedia Commons, turned into 64×64 pixel pictures (`src/features/gallery/paintings.js`):
+
+- *The Water Lily Pond* (1899), Claude Monet: https://commons.wikimedia.org/wiki/File:The_Water-Lily_Pond_1899_Claude_Monet_Metropolitan.jpg
+- *Poppy Field* (1873), Claude Monet: https://commons.wikimedia.org/wiki/File:Claude_Monet_-_Poppy_Field_-_Google_Art_Project.jpg
+- *Almond Blossom* (1890), Vincent van Gogh: https://commons.wikimedia.org/wiki/File:Vincent_van_Gogh_-_Almond_blossom_-_Google_Art_Project.jpg
+- *Cliff Walk at Pourville* (1882), Claude Monet: https://commons.wikimedia.org/wiki/File:Claude_Monet_-_Cliff_Walk_at_Pourville_-_Google_Art_Project.jpg
+- *Wheat Field with Cypresses* (1889), Vincent van Gogh: https://commons.wikimedia.org/wiki/File:Vincent_van_Gogh_-_Wheat_Field_with_Cypresses_(National_Gallery_version).jpg
+
+Artworks saved before this change (the earlier drawn garden, hills and cat) keep working.
 
 ## Where data lives
 
